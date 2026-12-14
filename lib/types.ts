@@ -1,0 +1,88 @@
+export type OrderStatus = "diterima" | "proses" | "selesai" | "diambil";
+export type PaymentStatus = "belum_lunas" | "lunas";
+
+export interface Laundry {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+}
+
+export interface Profile {
+  id: string;
+  laundry_id: string;
+  name: string;
+  role: string;
+}
+
+export interface Service {
+  id: string;
+  laundry_id: string;
+  name: string;
+  unit: "kg" | "pcs";
+  price: number;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface Customer {
+  id: string;
+  laundry_id: string;
+  name: string;
+  phone: string;
+}
+
+export interface OrderItem {
+  id?: string;
+  service_id: string | null;
+  service_name: string;
+  unit: string;
+  qty: number;
+  price: number;
+  subtotal: number;
+}
+
+export interface Order {
+  id: string;
+  laundry_id: string;
+  customer_id: string;
+  order_number: string;
+  status: OrderStatus;
+  payment_status: PaymentStatus;
+  total: number;
+  estimated_done: string | null;
+  notes: string;
+  public_token: string;
+  created_at: string;
+  customers?: { name: string; phone: string } | null;
+  order_items?: OrderItem[];
+}
+
+export interface PublicNota {
+  laundry_name: string;
+  laundry_phone: string;
+  laundry_address: string;
+  customer_name: string;
+  order_number: string;
+  status: OrderStatus;
+  payment_status: PaymentStatus;
+  total: number;
+  estimated_done: string | null;
+  notes: string;
+  created_at: string;
+  items: OrderItem[];
+}
+
+export const STATUS_LABEL: Record<OrderStatus, string> = {
+  diterima: "Diterima",
+  proses: "Diproses",
+  selesai: "Selesai",
+  diambil: "Sudah Diambil",
+};
+
+export const STATUS_ORDER: OrderStatus[] = [
+  "diterima",
+  "proses",
+  "selesai",
+  "diambil",
+];
