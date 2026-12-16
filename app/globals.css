@@ -1,7 +1,7 @@
 :root {
-  --biru: #0ea5e9;
-  --biru-tua: #0284c7;
-  --biru-muda: #e0f2fe;
+  --biru: #1450a0;
+  --biru-tua: #0d3570;
+  --biru-muda: #e3edfb;
   --teks: #0f172a;
   --muted: #64748b;
   --garis: #e2e8f0;
@@ -15,7 +15,7 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f0f9ff;
+  background: #f2f7f4;
   color: var(--teks);
 }
 
@@ -65,8 +65,9 @@ a { color: var(--biru-tua); }
 .card {
   background: #fff;
   border: 1px solid var(--garis);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 18px;
+  box-shadow: 0 6px 24px rgba(13, 53, 112, 0.06);
   margin-bottom: 14px;
 }
 
@@ -110,10 +111,10 @@ input:focus, select:focus, textarea:focus {
 }
 .btn:hover { background: var(--biru-tua); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-wa { background: #22c55e; }
+.btn-wa { background: #65a30d; }
 .btn-wa:hover { background: var(--hijau); }
 .btn-ghost { background: var(--biru-muda); color: var(--biru-tua); }
-.btn-ghost:hover { background: #bae6fd; }
+.btn-ghost:hover { background: #c9dcf5; }
 .btn-danger { background: #fee2e2; color: var(--merah); }
 .btn-small { padding: 8px 12px; font-size: 14px; }
 .btn-block { width: 100%; margin-top: 18px; }
@@ -184,6 +185,37 @@ td.num, th.num { text-align: right; }
 .login-wrap { max-width: 420px; margin: 8vh auto 0; padding: 0 14px; }
 .logo { text-align: center; font-size: 34px; font-weight: 800; color: var(--biru-tua); }
 .logo-sub { text-align: center; color: var(--muted); margin-bottom: 18px; }
+
+/* Landing + login */
+.landing { min-height: 100vh; background: linear-gradient(160deg, #eef6f0 0%, #e8f0fb 55%, #ffffff 100%); }
+.landing-nav {
+  max-width: 1100px; margin: 0 auto; padding: 18px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.landing-brand { font-size: 24px; font-weight: 800; color: var(--biru-tua); }
+.landing-nav-note { color: var(--muted); font-size: 14px; }
+.landing-main {
+  max-width: 1100px; margin: 0 auto; padding: 24px 20px 56px;
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: start;
+}
+.landing-eyebrow { color: #65a30d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
+.landing-hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.12; margin: 10px 0 14px; color: #10233f; }
+.landing-lead { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 520px; }
+.landing-services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0; }
+.landing-service {
+  background: #fff; border: 1px solid var(--garis); border-radius: 16px; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 6px 24px rgba(13, 53, 112, 0.06);
+}
+.landing-service strong { color: var(--biru-tua); }
+.landing-service span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.landing-steps { margin: 0; padding-left: 20px; color: #334155; line-height: 1.9; }
+.landing-login { max-width: 420px; width: 100%; margin: 0 auto; }
+@media (max-width: 820px) {
+  .landing-main { grid-template-columns: 1fr; gap: 8px; padding-top: 8px; }
+  .landing-services { grid-template-columns: 1fr; }
+  .landing-nav-note { display: none; }
+}
 
 @media print {
   body { background: #fff; }

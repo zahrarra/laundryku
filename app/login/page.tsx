@@ -32,10 +32,43 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-wrap">
-      <div className="logo">LaundryKu</div>
-      <p className="logo-sub">Masuk sebagai kasir</p>
-      <form className="card" onSubmit={masuk}>
+    <div className="landing">
+      <header className="landing-nav">
+        <div className="landing-brand">LaundryKu</div>
+        <div className="landing-nav-note">Sistem kasir laundry</div>
+      </header>
+      <main className="landing-main">
+        <section className="landing-hero">
+          <p className="landing-eyebrow">Bersih, rapi, terpantau</p>
+          <h1>Cucian bersih sampai ke tangan pelanggan.</h1>
+          <p className="landing-lead">
+            Catat order, pantau status cucian, dan kirim nota digital lewat
+            WhatsApp dari satu tempat.
+          </p>
+          <div className="landing-services">
+            <div className="landing-service">
+              <strong>Cuci Kiloan</strong>
+              <span>Cepat untuk cucian harian</span>
+            </div>
+            <div className="landing-service">
+              <strong>Cuci + Setrika</strong>
+              <span>Bersih dan siap pakai</span>
+            </div>
+            <div className="landing-service">
+              <strong>Setrika Saja</strong>
+              <span>Rapi tanpa menunggu lama</span>
+            </div>
+          </div>
+          <ol className="landing-steps">
+            <li>Pelanggan menitipkan cucian</li>
+            <li>Kasir mencatat order dan pembayaran</li>
+            <li>Status berubah sampai cucian diambil</li>
+          </ol>
+        </section>
+        <section className="landing-login">
+          <div className="logo">LaundryKu</div>
+          <p className="logo-sub">Masuk sebagai kasir</p>
+          <form className="card" onSubmit={masuk}>
         <label htmlFor="email">Email kasir</label>
         <input
           id="email"
@@ -55,10 +88,12 @@ export default function LoginPage() {
           required
         />
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-block" disabled={loading}>
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
-      </form>
+            <button className="btn btn-block" disabled={loading}>
+              {loading ? "Memproses..." : "Masuk"}
+            </button>
+          </form>
+        </section>
+      </main>
     </div>
   );
 }
