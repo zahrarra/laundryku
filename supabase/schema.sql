@@ -21,10 +21,20 @@ create extension if not exists pgcrypto;
 create table if not exists public.laundries (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  code text not null default 'RR46' check (code ~ '^[A-Z0-9]{2,10}$'),
+  logo_url text not null default '',
   phone text not null default '',
   address text not null default '',
+  contact_info text not null default '',
   created_at timestamptz not null default now()
 );
+
+alter table public.laundries add column if not exists code text not null default 'RR46';
+alter table public.laundries add column if not exists logo_url text not null default '';
+alter table public.laundries add column if not exists contact_info text not null default '';
+alter table public.laundries drop constraint if exists laundries_code_check;
+alter table public.laundries add constraint laundries_code_check check (code ~ '^[A-Z0-9]{2,10}$');
+create unique index if not exists idx_laundries_code_unique on public.laundries (upper(code));
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -38,12 +48,24 @@ create table if not exists public.services (
   id uuid primary key default gen_random_uuid(),
   laundry_id uuid not null references public.laundries (id) on delete cascade,
   name text not null,
-  unit text not null default 'kg' check (unit in ('kg', 'pcs')),
+  category text not null default 'cuci_komplit',
+  duration_label text not null default '',
+  duration_days int not null default 2,
+  min_qty numeric(10, 2) not null default 1 check (min_qty >= 0),
+  unit text not null default 'kg' check (char_length(trim(unit)) > 0),
   price numeric(14, 2) not null default 0 check (price >= 0),
   is_active boolean not null default true,
   sort_order int not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- Migrasi aman jika tabel services sudah ada sebelumnya
+alter table public.services add column if not exists category text not null default 'cuci_komplit';
+alter table public.services add column if not exists duration_label text not null default '';
+alter table public.services add column if not exists duration_days int not null default 2;
+alter table public.services add column if not exists min_qty numeric(10, 2) not null default 1;
+alter table public.services drop constraint if exists services_unit_check;
+alter table public.services add constraint services_unit_check check (char_length(trim(unit)) > 0);
 
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
@@ -188,8 +210,11 @@ language sql stable security definer set search_path = public
 as $$
   select jsonb_build_object(
     'laundry_name', l.name,
+    'laundry_code', l.code,
+    'laundry_logo', l.logo_url,
     'laundry_phone', l.phone,
     'laundry_address', l.address,
+    'laundry_contact', l.contact_info,
     'customer_name', c.name,
     'order_number', o.order_number,
     'status', o.status,
@@ -220,28 +245,190 @@ $$;
 revoke all on function public.get_public_nota(text) from public;
 grant execute on function public.get_public_nota(text) to anon, authenticated;
 
+-- ---------- Generator nomor nota RR46-YYYYMMDD-XXX ----------
+create or replace function public.generate_rr46_order_number(
+  p_laundry_id uuid,
+  p_ymd text
+)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ymd text := regexp_replace(coalesce(p_ymd, ''), '[^0-9]', '', 'g');
+  v_max int;
+begin
+  if auth.uid() is null or p_laundry_id <> public.current_laundry_id() then
+    raise exception 'Akses tidak diizinkan';
+  end if;
+
+  if length(v_ymd) <> 8 then
+    v_ymd := to_char(now() at time zone 'Asia/Makassar', 'YYYYMMDD');
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(p_laundry_id::text || ':RR46:' || v_ymd));
+
+  select coalesce(max((substring(order_number from ('^RR46-' || v_ymd || '-([0-9]+)$')))::int), 0)
+    into v_max
+    from public.orders
+   where laundry_id = p_laundry_id
+     and order_number like ('RR46-' || v_ymd || '-%');
+
+  return 'RR46-' || v_ymd || '-' || lpad((v_max + 1)::text, 3, '0');
+end;
+$$;
+
+revoke all on function public.generate_rr46_order_number(uuid, text) from public;
+grant execute on function public.generate_rr46_order_number(uuid, text) to authenticated;
+
+-- ---------- Generator nomor nota dinamis {KODE}-YYYYMMDD-XXX ----------
+create or replace function public.generate_order_number(
+  p_laundry_id uuid,
+  p_ymd text,
+  p_prefix text default null
+)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ymd text := regexp_replace(coalesce(p_ymd, ''), '[^0-9]', '', 'g');
+  v_db_code text;
+  v_prefix text;
+  v_max int;
+begin
+  if auth.uid() is null or p_laundry_id <> public.current_laundry_id() then
+    raise exception 'Akses tidak diizinkan';
+  end if;
+
+  if length(v_ymd) <> 8 then
+    v_ymd := to_char(now() at time zone 'Asia/Makassar', 'YYYYMMDD');
+  end if;
+
+  select upper(regexp_replace(coalesce(code, ''), '[^A-Za-z0-9]', '', 'g'))
+    into v_db_code
+    from public.laundries
+   where id = p_laundry_id;
+
+  v_prefix := coalesce(
+    nullif(v_db_code, ''),
+    nullif(upper(regexp_replace(coalesce(p_prefix, ''), '[^A-Za-z0-9]', '', 'g')), ''),
+    'RR46'
+  );
+
+  perform pg_advisory_xact_lock(hashtext(p_laundry_id::text || ':' || v_prefix || ':' || v_ymd));
+
+  select coalesce(max((substring(order_number from ('^' || v_prefix || '-' || v_ymd || '-([0-9]+)$')))::int), 0)
+    into v_max
+    from public.orders
+   where laundry_id = p_laundry_id
+     and order_number like (v_prefix || '-' || v_ymd || '-%');
+
+  return v_prefix || '-' || v_ymd || '-' || lpad((v_max + 1)::text, 3, '0');
+end;
+$$;
+
+revoke all on function public.generate_order_number(uuid, text, text) from public;
+grant execute on function public.generate_order_number(uuid, text, text) to authenticated;
+
+-- ---------- Storage logo laundry ----------
+insert into storage.buckets (id, name, public)
+values ('laundry-logos', 'laundry-logos', true)
+on conflict (id) do nothing;
+
+grant execute on function public.current_laundry_id() to authenticated;
+
+drop policy if exists laundry_logos_select on storage.objects;
+create policy laundry_logos_select on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'laundry-logos');
+
+drop policy if exists laundry_logos_insert on storage.objects;
+create policy laundry_logos_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'laundry-logos'
+    and exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower((storage.foldername(name))[1]) = lower(p.laundry_id::text)
+    )
+  );
+
+drop policy if exists laundry_logos_update on storage.objects;
+create policy laundry_logos_update on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'laundry-logos'
+    and exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower((storage.foldername(name))[1]) = lower(p.laundry_id::text)
+    )
+  )
+  with check (
+    bucket_id = 'laundry-logos'
+    and exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower((storage.foldername(name))[1]) = lower(p.laundry_id::text)
+    )
+  );
+
+drop policy if exists laundry_logos_delete on storage.objects;
+create policy laundry_logos_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'laundry-logos'
+    and exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower((storage.foldername(name))[1]) = lower(p.laundry_id::text)
+    )
+  );
+
 -- ============================================================
 -- SEED CONTOH — BUKAN data asli. Ganti nama laundry, nomor WA,
 -- dan harga layanan di halaman Pengaturan setelah login,
 -- atau ubah nilai di bawah sebelum menjalankan.
 -- ============================================================
-insert into public.laundries (id, name, phone, address)
+insert into public.laundries (id, name, code, phone, address)
 values (
   '11111111-1111-1111-1111-111111111111',
-  'Laundry Contoh (ganti di Pengaturan)',
+  'RR46 Laundry',
+  'RR46',
   '08xxxxxxxxxx',
-  'Alamat contoh'
+  'Alamat laundry'
 )
 on conflict (id) do nothing;
 
-insert into public.services (laundry_id, name, unit, price, sort_order)
-select '11111111-1111-1111-1111-111111111111', v.name, v.unit, v.price, v.sort_order
+insert into public.services (laundry_id, name, category, duration_label, duration_days, min_qty, unit, price, sort_order)
+select '11111111-1111-1111-1111-111111111111', v.name, v.category, v.duration_label, v.duration_days, v.min_qty, v.unit, v.price, v.sort_order
 from (values
-  ('Cuci Kiloan',   'kg',  6000, 1),
-  ('Cuci + Setrika','kg',  8000, 2),
-  ('Setrika Saja',  'kg',  5000, 3),
-  ('Cuci Satuan',   'pcs', 10000, 4)
-) as v(name, unit, price, sort_order)
+  ('Cuci Komplit · 3 Hari', 'cuci_komplit', '3 Hari', 3, 3.0, 'kg',  8000, 1),
+  ('Cuci Komplit · 2 Hari', 'cuci_komplit', '2 Hari', 2, 3.0, 'kg',  7000, 2),
+  ('Cuci Komplit · 1 Hari', 'cuci_komplit', '1 Hari', 1, 1.0, 'kg', 15000, 3),
+  ('Cuci Komplit · Kilat',  'cuci_komplit', 'Kilat',  0, 1.0, 'kg', 15000, 4),
+  ('Cuci Lipat · 3 Hari',   'cuci_lipat',   '3 Hari', 3, 3.0, 'kg',  6000, 5),
+  ('Cuci Lipat · 2 Hari',   'cuci_lipat',   '2 Hari', 2, 3.0, 'kg',  5000, 6),
+  ('Cuci Lipat · 1 Hari',   'cuci_lipat',   '1 Hari', 1, 1.0, 'kg', 10000, 7),
+  ('Cuci Lipat · Kilat',    'cuci_lipat',   'Kilat',  0, 1.0, 'kg', 12000, 8),
+  ('Cuci Setrika · 3 Hari', 'cuci_setrika', '3 Hari', 3, 3.0, 'kg',  7000, 9),
+  ('Cuci Setrika · 2 Hari', 'cuci_setrika', '2 Hari', 2, 3.0, 'kg',  6000, 10),
+  ('Cuci Setrika · 1 Hari', 'cuci_setrika', '1 Hari', 1, 1.0, 'kg', 12000, 11),
+  ('Cuci Setrika · Kilat',  'cuci_setrika', 'Kilat',  0, 1.0, 'kg', 14000, 12),
+  ('Laundry Sepatu',        'sepatu',       '2 Hari', 2, 1.0, 'pasang', 35000, 13),
+  ('Laundry Karpet',        'karpet',       '3 Hari', 3, 1.0, 'm2',     20000, 14),
+  ('Laundry Tas',           'tas',          '2 Hari', 2, 1.0, 'pcs',    30000, 15),
+  ('Laundry Bed Cover',     'bed_cover',    '2 Hari', 2, 1.0, 'pcs',    25000, 16),
+  ('Laundry Boneka',        'boneka',       '2 Hari', 2, 1.0, 'pcs',    20000, 17)
+) as v(name, category, duration_label, duration_days, min_qty, unit, price, sort_order)
 where not exists (
   select 1 from public.services s
   where s.laundry_id = '11111111-1111-1111-1111-111111111111'

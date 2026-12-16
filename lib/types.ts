@@ -1,11 +1,28 @@
 export type OrderStatus = "diterima" | "proses" | "selesai" | "diambil";
 export type PaymentStatus = "belum_lunas" | "lunas";
 
+export type ServiceCategory =
+  | "cuci_komplit"
+  | "cuci_lipat"
+  | "cuci_setrika"
+  | "sepatu"
+  | "karpet"
+  | "tas"
+  | "bed_cover"
+  | "boneka"
+  | "lainnya";
+
+export type ServiceUnit = "kg" | "pcs" | "pasang" | "m2" | "set" | string;
+
 export interface Laundry {
   id: string;
   name: string;
+  code?: string;
+  tagline?: string;
+  logo_url?: string;
   phone: string;
   address: string;
+  contact_info?: string;
 }
 
 export interface Profile {
@@ -19,7 +36,11 @@ export interface Service {
   id: string;
   laundry_id: string;
   name: string;
-  unit: "kg" | "pcs";
+  category?: ServiceCategory;
+  duration_label?: string;
+  duration_days?: number;
+  min_qty?: number;
+  unit: ServiceUnit;
   price: number;
   is_active: boolean;
   sort_order: number;
@@ -50,6 +71,7 @@ export interface Order {
   status: OrderStatus;
   payment_status: PaymentStatus;
   total: number;
+  paid_amount?: number;
   estimated_done: string | null;
   notes: string;
   public_token: string;
@@ -60,13 +82,20 @@ export interface Order {
 
 export interface PublicNota {
   laundry_name: string;
+  laundry_code?: string;
+  laundry_tagline?: string;
+  laundry_logo?: string;
   laundry_phone: string;
   laundry_address: string;
+  laundry_contact?: string;
   customer_name: string;
+  customer_phone?: string;
   order_number: string;
   status: OrderStatus;
   payment_status: PaymentStatus;
   total: number;
+  paid_amount?: number;
+  cashier_name?: string;
   estimated_done: string | null;
   notes: string;
   created_at: string;

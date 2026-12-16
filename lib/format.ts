@@ -30,6 +30,20 @@ export function tanggalWaktu(value: string | null | undefined): string {
   }).format(d);
 }
 
+/** Format tanggal & jam lengkap dengan detik untuk struk thermal: "16 Des 2026 19:35:58". */
+export function tanggalJamDetik(value: string | null | undefined): string {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  const datePart = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${datePart} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
 /** 0812... -> 62812... untuk link wa.me */
 export function nomorWa(phone: string): string {
   let digits = (phone || "").replace(/\D/g, "");

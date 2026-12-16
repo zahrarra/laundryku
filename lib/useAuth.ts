@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, isSupabaseConfigured } from "./supabase";
+import { saveCachedPublicBrand } from "./config";
 import type { Laundry, Profile } from "./types";
 
 export interface AuthState {
@@ -61,6 +62,7 @@ export function useAuth(): AuthState {
         .eq("id", profile.laundry_id)
         .single();
       if (!aktif) return;
+      saveCachedPublicBrand((laundry as Laundry) ?? null);
       setState({
         loading: false,
         configured: true,
@@ -69,8 +71,23 @@ export function useAuth(): AuthState {
         error: "",
       });
     })();
+
+    function handleLaundryUpdated(e: Event) {
+      const detail = (e as CustomEvent<Laundry>).detail;
+      if (detail) {
+        saveCachedPublicBrand(detail);
+        setState((s) => ({ ...s, laundry: detail }));
+      }
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("laundry-updated", handleLaundryUpdated);
+    }
+
     return () => {
       aktif = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("laundry-updated", handleLaundryUpdated);
+      }
     };
   }, [router]);
 
