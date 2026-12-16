@@ -6,10 +6,10 @@ import { supabase } from "@/lib/supabase";
 import type { AuthState } from "@/lib/useAuth";
 
 const MENU = [
-  { href: "/", label: "Beranda" },
-  { href: "/order/baru", label: "Order Baru" },
-  { href: "/order", label: "Daftar Order" },
-  { href: "/laporan", label: "Laporan" },
+  { href: "/order/baru", label: "Input Order" },
+  { href: "/order", label: "Status Cucian" },
+  { href: "/", label: "Nota Digital" },
+  { href: "/laporan", label: "Laporan Harian" },
   { href: "/pengaturan", label: "Pengaturan" },
 ];
 
@@ -77,31 +77,34 @@ export default function Shell({
     <>
       <header className="topbar no-print">
         <div className="topbar-inner">
-          <div>
-            <strong>{auth.laundry?.name ?? "LaundryKu"}</strong>
-            <div className="muted small">Halo, {auth.profile.name}</div>
+          <div className="brand">
+            <span className="brand-mark">▦</span>
+            <strong>LaundryKu</strong>
           </div>
-          <button
-            className="btn btn-ghost btn-small"
-            onClick={async () => {
-              await supabase?.auth.signOut();
-              router.replace("/login");
-            }}
-          >
-            Keluar
-          </button>
-        </div>
-        <nav className="menu">
-          {MENU.map((m) => (
-            <Link
-              key={m.href}
-              href={m.href}
-              className={pathname === m.href ? "menu-item active" : "menu-item"}
+          <nav className="menu">
+            {MENU.map((m) => (
+              <Link
+                key={m.href}
+                href={m.href}
+                className={pathname === m.href ? "menu-item active" : "menu-item"}
+              >
+                {m.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="row">
+            <span className="badge badge-selesai">☁ Supabase Aktif</span>
+            <button
+              className="btn btn-dark btn-small"
+              onClick={async () => {
+                await supabase?.auth.signOut();
+                router.replace("/login");
+              }}
             >
-              {m.label}
-            </Link>
-          ))}
-        </nav>
+              Kasir: {auth.profile.name} · Keluar
+            </button>
+          </div>
+        </div>
       </header>
       <main className="container">{children}</main>
     </>

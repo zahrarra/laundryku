@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#334155"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <g id="mesin">
+      <rect x="0" y="0" width="300" height="430" rx="18" fill="#475569"/>
+      <rect x="24" y="24" width="120" height="34" rx="6" fill="#334155"/>
+      <circle cx="252" cy="41" r="16" fill="#334155"/>
+      <circle cx="150" cy="250" r="105" fill="#1e293b"/>
+      <circle cx="150" cy="250" r="82" fill="#0f172a"/>
+      <path d="M82 282a82 82 0 0 0 136 0z" fill="#155e75" opacity="0.65"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <use href="#mesin" x="40" y="150"/>
+  <use href="#mesin" x="370" y="150"/>
+  <use href="#mesin" x="700" y="150"/>
+  <use href="#mesin" x="1030" y="150" opacity="0.75"/>
+  <rect x="0" y="580" width="1600" height="320" fill="#1e293b" opacity="0.55"/>
+  <g fill="#14532d">
+    <ellipse cx="1480" cy="300" rx="42" ry="130" transform="rotate(24 1480 300)"/>
+    <ellipse cx="1540" cy="360" rx="36" ry="110" transform="rotate(-18 1540 360)"/>
+    <ellipse cx="1430" cy="390" rx="30" ry="95" transform="rotate(42 1430 390)"/>
+  </g>
+  <g>
+    <path d="M1260 640h260l-28 150h-204z" fill="#1d4ed8" opacity="0.85"/>
+    <path d="M1285 685h215M1295 730h195" stroke="#93c5fd" stroke-width="10"/>
+  </g>
+</svg>

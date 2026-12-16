@@ -28,72 +28,54 @@ export default function LoginPage() {
       setError("Email atau kata sandi salah. Coba periksa lagi.");
       return;
     }
-    router.replace("/");
+    router.replace("/order/baru");
   }
 
   return (
-    <div className="landing">
-      <header className="landing-nav">
-        <div className="landing-brand">LaundryKu</div>
-        <div className="landing-nav-note">Sistem kasir laundry</div>
-      </header>
-      <main className="landing-main">
-        <section className="landing-hero">
-          <p className="landing-eyebrow">Bersih, rapi, terpantau</p>
-          <h1>Cucian bersih sampai ke tangan pelanggan.</h1>
-          <p className="landing-lead">
-            Catat order, pantau status cucian, dan kirim nota digital lewat
-            WhatsApp dari satu tempat.
+    <div className="login-hero">
+      <div className="login-hero-inner">
+        <section className="login-copy">
+          <span className="login-badge">SISTEM KASIR LAUNDRY</span>
+          <h1>
+            Kelola Kasir Laundry
+            <span>Lebih Cepat &amp; Otomatis</span>
+          </h1>
+          <p>
+            Input order dengan harga otomatis, simpan ke Supabase, buat nota
+            digital berkode acak, dan kabari pelanggan langsung lewat WhatsApp.
           </p>
-          <div className="landing-services">
-            <div className="landing-service">
-              <strong>Cuci Kiloan</strong>
-              <span>Cepat untuk cucian harian</span>
-            </div>
-            <div className="landing-service">
-              <strong>Cuci + Setrika</strong>
-              <span>Bersih dan siap pakai</span>
-            </div>
-            <div className="landing-service">
-              <strong>Setrika Saja</strong>
-              <span>Rapi tanpa menunggu lama</span>
-            </div>
+        </section>
+        <form className="login-card" onSubmit={masuk}>
+          <div className="login-card-head">
+            <strong>Masuk ke Meja Kasir</strong>
+            <span>Akses Kasir</span>
           </div>
-          <ol className="landing-steps">
-            <li>Pelanggan menitipkan cucian</li>
-            <li>Kasir mencatat order dan pembayaran</li>
-            <li>Status berubah sampai cucian diambil</li>
-          </ol>
-        </section>
-        <section className="landing-login">
-          <div className="logo">LaundryKu</div>
-          <p className="logo-sub">Masuk sebagai kasir</p>
-          <form className="card" onSubmit={masuk}>
-        <label htmlFor="email">Email kasir</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <label htmlFor="password">Kata sandi</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        {error && <div className="error">{error}</div>}
-            <button className="btn btn-block" disabled={loading}>
-              {loading ? "Memproses..." : "Masuk"}
-            </button>
-          </form>
-        </section>
-      </main>
+          <label htmlFor="email">Email / ID Kasir</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            placeholder="kasir@laundry.id"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <label htmlFor="password">PIN / Kata Sandi</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          {error && <div className="error">{error}</div>}
+          <button className="btn btn-block login-btn" disabled={loading}>
+            {loading ? "Memproses..." : "→ Masuk ke Sistem Kasir"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
