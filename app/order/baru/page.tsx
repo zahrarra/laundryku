@@ -62,6 +62,12 @@ export default function OrderBaru() {
 
   const [nama, setNama] = useState("");
   const [phone, setPhone] = useState("");
+  // Pelanggan lama tersimpan: kasir cukup ketik nama, nomor WA terisi sendiri
+  const [pelangganTersimpan, setPelangganTersimpan] = useState<
+    { id: string; name: string; phone: string }[]
+  >([]);
+  const [saranTerbuka, setSaranTerbuka] = useState(false);
+  const [pelangganTerpilih, setPelangganTerpilih] = useState(false);
   const [estimasi, setEstimasi] = useState(tambahHari(hariIni(), 2));
   const [estimasiManual, setEstimasiManual] = useState(false);
   const [bayar, setBayar] = useState<PaymentStatus>("belum_lunas");
@@ -142,6 +148,16 @@ export default function OrderBaru() {
         }
       });
     supabase
+      .from("customers")
+      .select("id, name, phone")
+      .eq("laundry_id", laundryId)
+      .order("name")
+      .then(({ data }) => {
+        setPelangganTersimpan(
+          (data as { id: string; name: string; phone: string }[]) ?? []
+        );
+      });
+    supabase
       .from("orders")
       .select("*, customers(name, phone), order_items(*)")
       .eq("laundry_id", laundryId)
@@ -195,6 +211,17 @@ export default function OrderBaru() {
     if (extraCatFilter === "semua") return layananLainnya;
     return layananLainnya.filter((s) => s.category === extraCatFilter);
   }, [layananLainnya, extraCatFilter]);
+
+  const saranPelanggan = useMemo(() => {
+    const q = nama.trim().toLowerCase();
+    if (q.length < 2 || pelangganTerpilih) return [];
+    return pelangganTersimpan
+      .filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) || c.phone.includes(q)
+      )
+      .slice(0, 6);
+  }, [nama, pelangganTersimpan, pelangganTerpilih]);
 
   const activeService = useMemo(
     () =>
@@ -692,17 +719,84 @@ export default function OrderBaru() {
             <div className="st-pos-left">
               {/* Data Pelanggan */}
               <article className="st-pos-panel st-pos-customer-grid">
-                <label className="st-field" htmlFor="nama">
-                  <span className="st-field-label">Nama Pelanggan</span>
+                <label
+                  className="st-field"
+                  htmlFor="nama"
+                  style={{ position: "relative" }}
+                >
+                  <span className="st-field-label">
+                    Nama Pelanggan
+                    {pelangganTerpilih && (
+                      <span style={{ color: "#0e9f6e", fontWeight: 700 }}>
+                        {" "}· pelanggan lama, nomor terisi otomatis
+                      </span>
+                    )}
+                  </span>
                   <input
                     id="nama"
                     type="text"
-                    placeholder="Contoh: Ibu Rina Kusuma"
+                    placeholder="Ketik nama, pelanggan lama muncul sendiri"
                     value={nama}
-                    onChange={(e) => setNama(e.target.value)}
+                    autoComplete="off"
+                    onChange={(e) => {
+                      setNama(e.target.value);
+                      setPelangganTerpilih(false);
+                      setSaranTerbuka(true);
+                    }}
+                    onFocus={() => setSaranTerbuka(true)}
+                    onBlur={() =>
+                      window.setTimeout(() => setSaranTerbuka(false), 200)
+                    }
                     className="st-input"
                     required
                   />
+                  {saranTerbuka && saranPelanggan.length > 0 && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "100%",
+                        left: 0,
+                        right: 0,
+                        zIndex: 30,
+                        marginTop: 4,
+                        background: "#fff",
+                        border: "1px solid #d7e3ee",
+                        borderRadius: 12,
+                        boxShadow: "0 12px 28px rgba(10,40,70,.16)",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {saranPelanggan.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setNama(c.name);
+                            setPhone(c.phone);
+                            setPelangganTerpilih(true);
+                            setSaranTerbuka(false);
+                          }}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: 12,
+                            width: "100%",
+                            padding: "10px 14px",
+                            background: "transparent",
+                            border: "none",
+                            borderBottom: "1px solid #eef3f8",
+                            cursor: "pointer",
+                            textAlign: "left",
+                            font: "inherit",
+                          }}
+                        >
+                          <span style={{ fontWeight: 600 }}>{c.name}</span>
+                          <span style={{ color: "#5b7186" }}>{c.phone}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </label>
 
                 <label className="st-field" htmlFor="phone">
@@ -1229,6 +1323,28 @@ export default function OrderBaru() {
                       }}
                       className="st-input"
                     />
+                    <span
+                      style={{
+                        display: "flex",
+                        gap: 6,
+                        flexWrap: "wrap",
+                        marginTop: 6,
+                      }}
+                    >
+                      {[1, 2, 3, 4].map((hari) => (
+                        <button
+                          key={hari}
+                          type="button"
+                          className="st-cash-quick-btn"
+                          onClick={() => {
+                            setEstimasiManual(true);
+                            setEstimasi(tambahHari(hariIni(), hari));
+                          }}
+                        >
+                          {hari} hari
+                        </button>
+                      ))}
+                    </span>
                   </label>
 
                   <label className="st-field" htmlFor="bayar">
@@ -1653,6 +1769,7 @@ export default function OrderBaru() {
                           setWaModalInitNotice(null);
                           setPrintFeedback(null);
                           setNama("");
+                          setPelangganTerpilih(false);
                           setPhone("");
                           setSelectedOrderItem(null);
                           clearOrderDraft();
