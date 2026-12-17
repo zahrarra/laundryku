@@ -3359,3 +3359,8 @@ html[data-kk-splash="skip"] .st-splash-overlay {
     font-size: 14px;
   }
 }
+
+/* Satu kartu kiloan tampil penuh; kategori dipilih lewat chip bergulir */
+.st-services-grid-single {
+  grid-template-columns: 1fr !important;
+}

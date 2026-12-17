@@ -61,6 +61,10 @@ export default function OrderBaru() {
     "semua" | ServiceCategory
   >("semua");
   const [showExtraPicker, setShowExtraPicker] = useState(false);
+  // Satu kartu kiloan tampil; kategori dipilih lewat chip bergulir di atasnya.
+  const [kategoriUtamaAktif, setKategoriUtamaAktif] = useState<string | null>(
+    null
+  );
 
   const [nama, setNama] = useState("");
   const [phone, setPhone] = useState("");
@@ -864,8 +868,58 @@ export default function OrderBaru() {
                 )}
 
                 {layananUtamaByCat.length > 0 && (
-                  <div className="st-services-grid">
-                    {layananUtamaByCat.map(({ meta, variants }) => {
+                  <>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        overflowX: "auto",
+                        paddingBottom: 4,
+                        scrollbarWidth: "none",
+                      }}
+                    >
+                      {layananUtamaByCat.map(({ meta, variants }) => {
+                        const aktif =
+                          (kategoriUtamaAktif ?? layananUtamaByCat[0].meta.id) ===
+                          meta.id;
+                        const adaTerpilih = variants.some(
+                          (v) => (selectedItems[v.id]?.qty ?? 0) > 0
+                        );
+                        return (
+                          <button
+                            key={meta.id}
+                            type="button"
+                            onClick={() => setKategoriUtamaAktif(meta.id)}
+                            style={{
+                              flex: "0 0 auto",
+                              borderRadius: 999,
+                              padding: "8px 16px",
+                              fontSize: 13,
+                              fontWeight: 700,
+                              border: aktif
+                                ? "2px solid #0b3d91"
+                                : "1px solid #cbd5e1",
+                              background: aktif ? "#0b3d91" : "#ffffff",
+                              color: aktif ? "#ffffff" : "#0f172a",
+                              cursor: "pointer",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {meta.label}
+                            {adaTerpilih ? " ✓" : ""}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="st-services-grid st-services-grid-single">
+                      {layananUtamaByCat
+                        .filter(
+                          ({ meta }) =>
+                            meta.id ===
+                            (kategoriUtamaAktif ??
+                              layananUtamaByCat[0].meta.id)
+                        )
+                        .map(({ meta, variants }) => {
                       const selectedVariant = variants.find(
                         (v) => selectedItems[v.id]
                       );
@@ -1052,9 +1106,10 @@ export default function OrderBaru() {
                             )}
                           </div>
                         </article>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
 
