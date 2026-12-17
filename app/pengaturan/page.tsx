@@ -64,6 +64,8 @@ export default function Pengaturan() {
   const [error, setError] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
+  // Daftar layanan ringkas: hanya satu form edit terbuka dalam satu waktu.
+  const [terbukaId, setTerbukaId] = useState<string | null>(null);
 
   useEffect(() => {
     if (auth.laundry) {
@@ -1107,8 +1109,7 @@ export default function Pengaturan() {
               Daftar Layanan &amp; <span>Aturan Tarif</span>
             </h2>
             <p className="st-section-hint" style={{ margin: "2px 0 0" }}>
-              Ubah harga, durasi, minimum berat, atau satuan lalu klik{" "}
-              <strong>Simpan</strong> pada layanan terkait.
+              Klik <strong>Ubah</strong> untuk edit tarif.
             </p>
           </div>
           <span className="st-badge-tag tabular-nums">
@@ -1119,7 +1120,7 @@ export default function Pengaturan() {
         <div style={{ marginBottom: 12 }}>
           <input
             type="search"
-            placeholder="Cari layanan berdasarkan nama, durasi, atau satuan..."
+            placeholder="Cari layanan..."
             value={cari}
             onChange={(e) => setCari(e.target.value)}
             className="st-input"
@@ -1152,24 +1153,71 @@ export default function Pengaturan() {
             Tidak ada layanan di kategori ini.
           </p>
         ) : (
-          <div className="st-grid-2">
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {layananTerfilter.map((svc) => {
               const catMeta = CATEGORY_MAP[svc.category] ?? CATEGORY_MAP.lainnya;
+              const terbuka = terbukaId === svc.id;
               return (
                 <div
                   key={svc.id}
                   style={{
                     border: "1px solid var(--st-outline-variant)",
-                    borderRadius: 14,
-                    padding: 16,
+                    borderRadius: 12,
+                    padding: terbuka ? 14 : "10px 14px",
                     background: svc.is_active
                       ? "var(--st-surface-container-lowest)"
                       : "var(--st-surface)",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 12,
+                    gap: terbuka ? 12 : 0,
                   }}
                 >
+                  {/* Baris ringkas */}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ flex: "1 1 160px", minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          fontSize: 14,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {svc.name}
+                        {svc.duration_label ? ` (${svc.duration_label})` : ""}
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--st-on-surface-variant, #64748b)" }}>
+                        {catMeta.label} · {rupiah(svc.price)}/{formatUnitLabel(svc.unit)}
+                      </div>
+                    </div>
+                    <span
+                      className={
+                        svc.is_active
+                          ? "st-badge-tag st-badge-teal"
+                          : "st-badge-tag st-badge-unpaid"
+                      }
+                    >
+                      {svc.is_active ? "Aktif" : "Nonaktif"}
+                    </span>
+                    <button
+                      type="button"
+                      className="st-btn-outline"
+                      style={{ minHeight: 36, padding: "6px 14px" }}
+                      onClick={() => setTerbukaId(terbuka ? null : svc.id)}
+                    >
+                      {terbuka ? "Tutup" : "Ubah"}
+                    </button>
+                  </div>
+                  {terbuka && (
+                    <>
                   <div
                     style={{
                       display: "flex",
@@ -1361,6 +1409,8 @@ export default function Pengaturan() {
                       </button>
                     </div>
                   </div>
+                    </>
+                  )}
                 </div>
               );
             })}
