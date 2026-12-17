@@ -1323,28 +1323,6 @@ export default function OrderBaru() {
                       }}
                       className="st-input"
                     />
-                    <span
-                      style={{
-                        display: "flex",
-                        gap: 6,
-                        flexWrap: "wrap",
-                        marginTop: 6,
-                      }}
-                    >
-                      {[1, 2, 3, 4].map((hari) => (
-                        <button
-                          key={hari}
-                          type="button"
-                          className="st-cash-quick-btn"
-                          onClick={() => {
-                            setEstimasiManual(true);
-                            setEstimasi(tambahHari(hariIni(), hari));
-                          }}
-                        >
-                          {hari} hari
-                        </button>
-                      ))}
-                    </span>
                   </label>
 
                   <label className="st-field" htmlFor="bayar">
