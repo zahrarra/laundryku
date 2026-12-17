@@ -826,8 +826,11 @@ export default function OrderBaru() {
         <div className="st-pos-hero-inner">
           <div className="st-pos-hero-copy">
             <h1 className="st-pos-h1">
-              Input <span>Order</span>
+              Meja Kasir {identity.name} — Input <span>Order Cepat</span>
             </h1>
+            <p className="st-pos-subtitle">
+              Pilih kategori &amp; durasi layanan, atur berat atau jumlah item
+            </p>
           </div>
           <span className="st-pos-date tabular-nums">{tanggal(hariIni())}</span>
         </div>
@@ -939,7 +942,7 @@ export default function OrderBaru() {
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2">
-                      <span>Layanan</span>
+                      <span>Pilih Layanan Kiloan</span>
                     </h2>
                   </div>
                   <Link href="/pengaturan" className="st-section-hint">
