@@ -195,47 +195,26 @@ export default function ThermalReceipt({
 
         <div className="st-thermal-meta">
           <div className="st-thermal-meta-row">
-            <span>Tgl</span>
-            <span>:</span>
-            <span>{tanggalJamDetik(createdAt)}</span>
-          </div>
-          <div className="st-thermal-meta-row">
-            <span>No. Struk</span>
+            <span>No. Nota</span>
             <span>:</span>
             <strong>{orderNumber || "-"}</strong>
           </div>
           <div className="st-thermal-meta-row">
-            <span>Pelanggan</span>
+            <span>Tgl Masuk</span>
             <span>:</span>
-            <span>{customerName || "Pelanggan Umum"}</span>
-          </div>
-          <div className="st-thermal-meta-row">
-            <span>No. Telp</span>
-            <span>:</span>
-            <span>{customerPhone?.trim() || "-"}</span>
-          </div>
-          <div className="st-thermal-meta-row">
-            <span>Status</span>
-            <span>:</span>
-            <span>{paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}</span>
+            <span>
+              {tanggalJamDetik(createdAt).replace(
+                / (\d{2}:\d{2}:\d{2})$/,
+                " | $1"
+              )}
+            </span>
           </div>
           {estimatedDone && (
             <div className="st-thermal-meta-row">
               <span>Est</span>
               <span>:</span>
               <span>
-                {Math.max(
-                  0,
-                  Math.round(
-                    (new Date(estimatedDone + "T00:00:00").getTime() -
-                      new Date(
-                        new Date(createdAt).toISOString().slice(0, 10) +
-                          "T00:00:00"
-                      ).getTime()) /
-                      86400000
-                  )
-                )}{" "}
-                Hari {estimatedDone}
+                {estimatedDone} | {tanggalJamDetik(createdAt).slice(-8)}
               </span>
             </div>
           )}
@@ -311,10 +290,20 @@ export default function ThermalReceipt({
           )}
         </div>
 
-        <div className="st-thermal-divider" aria-hidden="true" />
+        <div
+          style={{
+            textAlign: "center",
+            fontWeight: 800,
+            padding: "8px 0 4px",
+          }}
+        >
+          {paymentStatus === "lunas" ? "--- LUNAS ---" : "--- BELUM LUNAS ---"}
+        </div>
 
         <footer className="st-thermal-footer">
-          <div className="st-thermal-thanks">Terima Kasih Telah Berkunjung</div>
+          <div className="st-thermal-thanks">
+            Terima kasih telah mempercayakan cucian Anda kepada kami.
+          </div>
         </footer>
       </section>
     </div>

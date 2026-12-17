@@ -38,6 +38,7 @@ import {
   formatUnitLabel,
   hitungTagihanItem,
   kategoriKiloanDari,
+  labelKategori,
   loadOrderDraft,
   normalizeService,
   saveOrderDraft,
@@ -310,9 +311,16 @@ export default function OrderBaru() {
       return [
         {
           service_id: svc.id,
-          service_name: svc.duration_label
-            ? `${svc.name} (${svc.duration_label})`
-            : svc.name,
+          service_name: (() => {
+            const dasar =
+              svc.name.trim() === svc.duration_label.trim()
+                ? labelKategori(svc.category)
+                : svc.name.replace(/\s*·\s*.*$/, "");
+            return svc.duration_label &&
+              !dasar.includes(svc.duration_label)
+              ? `${dasar} (${svc.duration_label})`
+              : dasar;
+          })(),
           category: svc.category,
           duration_label: svc.duration_label,
           duration_days: svc.duration_days,
