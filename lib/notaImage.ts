@@ -323,10 +323,7 @@ export async function generateNotaImage(
     `Terima kasih telah mempercayakan cucian Anda kepada ${brandName}.`,
     innerW
   );
-  const footerMeta = [
-    `Kasir: ${payload.cashierName?.trim() || "Kasir"}`,
-    contactInfo,
-  ]
+  const footerMeta = [contactInfo]
     .filter(Boolean)
     .join(" · ");
   const footerMetaLines = wrapCanvasText(mctx, footerMeta, innerW);

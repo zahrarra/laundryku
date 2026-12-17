@@ -3297,3 +3297,65 @@ html[data-kk-splash="skip"] .st-splash-overlay {
     display: none !important;
   }
 }
+
+/* Kartu layanan 2 kolom di HP agar tidak banyak scroll */
+@media (max-width: 639px) {
+  .st-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .st-service-photo {
+    height: 64px;
+  }
+  .st-service-cat-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .st-service-body {
+    padding: 8px 10px 6px;
+    gap: 5px;
+  }
+  .st-service-title {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .st-min-notice {
+    font-size: 10px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .st-duration-pills {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .st-duration-pill {
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .st-duration-pill-top {
+    font-size: 12px;
+  }
+  .st-duration-pill-price {
+    font-size: 11px;
+  }
+  .st-service-controls {
+    padding: 0 10px 10px;
+    gap: 6px;
+  }
+  .st-qty-btn-minus,
+  .st-qty-btn-plus,
+  .st-qty-btn-plus-soft,
+  .st-qty-input-wrap {
+    height: 36px;
+    min-height: 36px;
+  }
+  .st-qty-btn-minus,
+  .st-qty-btn-plus,
+  .st-qty-btn-plus-soft {
+    width: 34px;
+    min-width: 34px;
+  }
+  .st-qty-input {
+    font-size: 14px;
+  }
+}

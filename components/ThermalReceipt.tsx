@@ -37,6 +37,7 @@ export interface ThermalReceiptProps {
   total: number;
   paidAmount?: number;
   paymentStatus?: PaymentStatus;
+  estimatedDone?: string | null;
   cashierName?: string;
   notes?: string;
   paperWidth?: PaperWidth;
@@ -60,6 +61,7 @@ export default function ThermalReceipt({
   total,
   paidAmount,
   paymentStatus,
+  estimatedDone,
   cashierName,
   notes,
   paperWidth,
@@ -176,6 +178,21 @@ export default function ThermalReceipt({
 
         <div className="st-thermal-divider" aria-hidden="true" />
 
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "22px",
+            fontWeight: 800,
+            lineHeight: 1.15,
+            padding: "6px 0",
+            wordBreak: "break-word",
+          }}
+        >
+          {customerName || "Pelanggan Umum"}
+        </div>
+
+        <div className="st-thermal-divider" aria-hidden="true" />
+
         <div className="st-thermal-meta">
           <div className="st-thermal-meta-row">
             <span>Tgl</span>
@@ -197,6 +214,31 @@ export default function ThermalReceipt({
             <span>:</span>
             <span>{customerPhone?.trim() || "-"}</span>
           </div>
+          <div className="st-thermal-meta-row">
+            <span>Status</span>
+            <span>:</span>
+            <span>{paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}</span>
+          </div>
+          {estimatedDone && (
+            <div className="st-thermal-meta-row">
+              <span>Est</span>
+              <span>:</span>
+              <span>
+                {Math.max(
+                  0,
+                  Math.round(
+                    (new Date(estimatedDone + "T00:00:00").getTime() -
+                      new Date(
+                        new Date(createdAt).toISOString().slice(0, 10) +
+                          "T00:00:00"
+                      ).getTime()) /
+                      86400000
+                  )
+                )}{" "}
+                Hari {estimatedDone}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="st-thermal-divider" aria-hidden="true" />
@@ -245,15 +287,6 @@ export default function ThermalReceipt({
             <span>:</span>
             <strong>{rupiah(totalNum)}</strong>
           </div>
-          {paymentStatus && (
-            <div className="st-thermal-total-row">
-              <span>Status</span>
-              <span>:</span>
-              <span>
-                {paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}
-              </span>
-            </div>
-          )}
           {hasPaid && (paidNum > 0 || paymentStatus === "lunas") && (
             <>
               <div className="st-thermal-total-row">
@@ -282,9 +315,6 @@ export default function ThermalReceipt({
 
         <footer className="st-thermal-footer">
           <div className="st-thermal-thanks">Terima Kasih Telah Berkunjung</div>
-          <div className="st-thermal-cashier">
-            Kasir: {cashierName?.trim() || "Kasir"}
-          </div>
         </footer>
       </section>
     </div>
