@@ -1,5 +1,5 @@
 import { DEFAULT_LAUNDRY_CONFIG } from "./config";
-import { rupiah, tanggalJamDetik } from "./format";
+import { rupiah, tanggal, tanggalJamDetik } from "./format";
 import { formatUnitLabel } from "./pricing";
 import type { PaperWidth } from "./printer";
 import { STATUS_LABEL, type OrderStatus, type PaymentStatus } from "./types";
@@ -406,6 +406,16 @@ export async function buildEscPosReceipt(
     pushBytes(0x1b, 0x61, 0x00);
     pushText([divider]);
 
+    // Nama pelanggan besar di atas nota, mudah dibaca saat pengambilan
+    pushBytes(0x1b, 0x61, 0x01); // center
+    pushBytes(0x1b, 0x45, 0x01); // bold
+    pushBytes(0x1d, 0x21, 0x11); // double width + double height
+    pushText(wrapLine(payload.customerName || "Pelanggan Umum", Math.floor(width / 2)));
+    pushBytes(0x1d, 0x21, 0x00); // normal size
+    pushBytes(0x1b, 0x45, 0x00);
+    pushBytes(0x1b, 0x61, 0x00); // left
+    pushText([divider]);
+
     pushText([
       ...formatMetaRow("Tgl", tanggalJamDetik(payload.createdAt), labelWidth, width),
       ...formatMetaRow("No. Nota", payload.orderNumber || "-", labelWidth, width),
@@ -421,6 +431,30 @@ export async function buildEscPosReceipt(
         labelWidth,
         width
       ),
+      ...formatMetaRow(
+        "Status",
+        payload.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas",
+        labelWidth,
+        width
+      ),
+      ...(payload.estimatedDone
+        ? formatMetaRow(
+            "Est",
+            `${Math.max(
+              0,
+              Math.round(
+                (new Date(payload.estimatedDone + "T00:00:00").getTime() -
+                  new Date(
+                    new Date(payload.createdAt).toISOString().slice(0, 10) +
+                      "T00:00:00"
+                  ).getTime()) /
+                  86400000
+              )
+            )} Hari ${payload.estimatedDone}`,
+            labelWidth,
+            width
+          )
+        : []),
       divider,
     ]);
 
@@ -463,14 +497,6 @@ export async function buildEscPosReceipt(
     pushText(formatTwoColumns("Total", rupiah(totalNum), width));
     pushBytes(0x1b, 0x45, 0x00);
 
-    pushText(
-      formatTwoColumns(
-        "Status",
-        payload.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas",
-        width
-      )
-    );
-
     if (hasPaid && (paidNum > 0 || payload.paymentStatus === "lunas")) {
       pushText(formatTwoColumns("Bayar", rupiah(paidNum), width));
       if (paidNum >= totalNum) {
@@ -497,9 +523,6 @@ export async function buildEscPosReceipt(
     pushBytes(0x1b, 0x45, 0x01);
     pushText(wrapLine("Terima Kasih Telah Berkunjung", width));
     pushBytes(0x1b, 0x45, 0x00);
-    pushText(
-      wrapLine(`Kasir: ${payload.cashierName?.trim() || "Kasir"}`, width)
-    );
 
     // Feed 3 baris lalu potong kertas (partial cut jika printer mendukung)
     pushBytes(0x0a, 0x0a, 0x0a);

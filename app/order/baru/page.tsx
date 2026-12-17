@@ -52,9 +52,11 @@ export default function OrderBaru() {
   const identity = resolveLaundryIdentity(auth.laundry);
   const router = useRouter();
   const [services, setServices] = useState<NormalizedService[]>([]);
-  // Single selection global: 1 nota = 1 layanan saja (kiloan maupun satuan)
-  const [selectedOrderItem, setSelectedOrderItem] =
-    useState<DraftOrderItem | null>(null);
+  // Multi-layanan: 1 nota bisa berisi banyak layanan (kiloan + satuan).
+  // Kunci record adalah serviceId; entri qty 0 berarti varian dipilih tapi belum ada jumlah.
+  const [selectedItems, setSelectedItems] = useState<
+    Record<string, DraftOrderItem>
+  >({});
   const [extraCatFilter, setExtraCatFilter] = useState<
     "semua" | ServiceCategory
   >("semua");
@@ -114,10 +116,16 @@ export default function OrderBaru() {
 
   useEffect(() => {
     const loadedDraft = loadOrderDraft();
-    const first = Object.values(loadedDraft).find((item) => item && item.qty > 0);
-    if (first) {
-      setSelectedOrderItem(first);
-      saveOrderDraft({ [first.serviceId]: first });
+    const entries = Object.values(loadedDraft).filter(
+      (item) => item && item.qty > 0
+    );
+    if (entries.length > 0) {
+      const restored: Record<string, DraftOrderItem> = {};
+      entries.forEach((item) => {
+        restored[item.serviceId] = item;
+      });
+      setSelectedItems(restored);
+      saveOrderDraft(restored);
     }
   }, []);
 
@@ -134,16 +142,26 @@ export default function OrderBaru() {
         const list = ((data as Service[]) ?? []).map(normalizeService);
         setServices(list);
         const loadedDraft = loadOrderDraft();
-        const validItem = list
+        const validEntries = list
           .map((s) => loadedDraft[s.id])
-          .find((item) => item && item.qty > 0);
-        if (validItem) {
-          setSelectedOrderItem(validItem);
-          saveOrderDraft({ [validItem.serviceId]: validItem });
+          .filter((item) => item && item.qty > 0);
+        if (validEntries.length > 0) {
+          const restored: Record<string, DraftOrderItem> = {};
+          validEntries.forEach((item) => {
+            restored[item.serviceId] = item;
+          });
+          setSelectedItems(restored);
+          saveOrderDraft(restored);
         } else {
-          setSelectedOrderItem((prev) =>
-            prev && list.some((s) => s.id === prev.serviceId) ? prev : null
-          );
+          setSelectedItems((prev) => {
+            const kept: Record<string, DraftOrderItem> = {};
+            Object.values(prev).forEach((item) => {
+              if (list.some((s) => s.id === item.serviceId)) {
+                kept[item.serviceId] = item;
+              }
+            });
+            return kept;
+          });
           clearOrderDraft();
         }
       });
@@ -231,44 +249,31 @@ export default function OrderBaru() {
       .slice(0, 6);
   }, [nama, pelangganTersimpan, pelangganTerpilih]);
 
-  const activeService = useMemo(
-    () =>
-      selectedOrderItem
-        ? (services.find((s) => s.id === selectedOrderItem.serviceId) ?? null)
-        : null,
-    [services, selectedOrderItem]
-  );
-
   const items = useMemo(() => {
-    if (!activeService || !selectedOrderItem || selectedOrderItem.qty <= 0) {
-      return [];
-    }
-    const unitPrice =
-      selectedOrderItem.customPrice !== undefined
-        ? selectedOrderItem.customPrice
-        : activeService.price;
-    const calc = hitungTagihanItem(
-      selectedOrderItem.qty,
-      unitPrice,
-      activeService.min_qty
-    );
-    return [
-      {
-        service_id: activeService.id,
-        service_name: activeService.name,
-        category: activeService.category,
-        duration_label: activeService.duration_label,
-        duration_days: activeService.duration_days,
-        min_qty: activeService.min_qty,
-        unit: activeService.unit,
-        qty: calc.actualQty,
-        billedQty: calc.billedQty,
-        isMinimumApplied: calc.isMinimumApplied,
-        price: unitPrice,
-        subtotal: calc.subtotal,
-      },
-    ];
-  }, [activeService, selectedOrderItem]);
+    return services.flatMap((svc) => {
+      const entry = selectedItems[svc.id];
+      if (!entry || entry.qty <= 0) return [];
+      const unitPrice =
+        entry.customPrice !== undefined ? entry.customPrice : svc.price;
+      const calc = hitungTagihanItem(entry.qty, unitPrice, svc.min_qty);
+      return [
+        {
+          service_id: svc.id,
+          service_name: svc.name,
+          category: svc.category,
+          duration_label: svc.duration_label,
+          duration_days: svc.duration_days,
+          min_qty: svc.min_qty,
+          unit: svc.unit,
+          qty: calc.actualQty,
+          billedQty: calc.billedQty,
+          isMinimumApplied: calc.isMinimumApplied,
+          price: unitPrice,
+          subtotal: calc.subtotal,
+        },
+      ];
+    });
+  }, [services, selectedItems]);
 
   const total = items.reduce((s, i) => s + i.subtotal, 0);
   const uangBayar = parseInt(uangBayarInput.replace(/\D/g, ""), 10) || 0;
@@ -301,70 +306,81 @@ export default function OrderBaru() {
     }
   }
 
-  // Perbarui estimasi selesai otomatis jika kasir belum mengubah tanggal secara manual
+  // Estimasi selesai otomatis mengikuti durasi terlama dari layanan terpilih,
+  // kecuali kasir sudah mengubah tanggalnya secara manual.
+  const durasiTerlama = items.reduce(
+    (max, i) => Math.max(max, i.duration_days),
+    0
+  );
   useEffect(() => {
-    if (estimasiManual || !activeService) return;
-    setEstimasi(tambahHari(hariIni(), activeService.duration_days));
-  }, [activeService, estimasiManual]);
+    if (estimasiManual || durasiTerlama <= 0) return;
+    setEstimasi(tambahHari(hariIni(), durasiTerlama));
+  }, [durasiTerlama, estimasiManual]);
 
-  function persistSingleItem(nextItem: DraftOrderItem | null) {
-    if (nextItem && nextItem.qty > 0) {
-      saveOrderDraft({ [nextItem.serviceId]: nextItem });
+  function persistItems(next: Record<string, DraftOrderItem>) {
+    const draft: Record<string, DraftOrderItem> = {};
+    Object.values(next).forEach((item) => {
+      if (item.qty > 0) draft[item.serviceId] = item;
+    });
+    if (Object.keys(draft).length > 0) {
+      saveOrderDraft(draft);
     } else {
       clearOrderDraft();
     }
   }
 
   /**
-   * Memilih satu layanan aktif (berlaku untuk semua layanan kiloan maupun satuan).
-   * Layanan lama otomatis dibatalkan agar 1 nota hanya berisi 1 layanan.
+   * Memilih/mengubah satu layanan tanpa menghapus layanan lain di nota yang sama.
+   * Khusus kiloan: memilih varian durasi lain dalam kategori yang sama
+   * menggantikan varian lama di kategori itu saja, qty-nya dipertahankan.
    */
   function selectService(
     svc: NormalizedService,
     nextQty?: number,
     nextCustomPrice?: number
   ) {
-    setSelectedOrderItem((prev) => {
-      const prevSvc = prev
-        ? services.find((s) => s.id === prev.serviceId)
-        : undefined;
-      const isSameService = prev?.serviceId === svc.id;
-      const isSameKiloanCategory =
-        Boolean(prevSvc) &&
-        MAIN_KILOAN_CATEGORIES.includes(svc.category) &&
-        prevSvc!.category === svc.category;
+    setSelectedItems((prev) => {
+      const next: Record<string, DraftOrderItem> = { ...prev };
+      const existing = prev[svc.id];
+      let carriedQty: number | undefined;
+
+      if (MAIN_KILOAN_CATEGORIES.includes(svc.category)) {
+        Object.values(prev).forEach((item) => {
+          if (item.serviceId === svc.id) return;
+          const other = services.find((s) => s.id === item.serviceId);
+          if (other && other.category === svc.category) {
+            carriedQty = item.qty;
+            delete next[item.serviceId];
+          }
+        });
+      }
 
       let qty = 0;
       if (nextQty !== undefined) {
         qty = Math.max(0, Math.round(nextQty * 100) / 100);
-      } else if (isSameService || isSameKiloanCategory) {
-        qty = prev?.qty ?? 0;
+      } else if (existing) {
+        qty = existing.qty;
+      } else if (carriedQty !== undefined) {
+        qty = carriedQty;
       }
 
-      const nextItem: DraftOrderItem = {
+      next[svc.id] = {
         serviceId: svc.id,
         qty,
         customPrice:
           nextCustomPrice !== undefined
             ? nextCustomPrice
-            : isSameService
-              ? prev?.customPrice
-              : undefined,
+            : existing?.customPrice,
       };
-      persistSingleItem(nextItem);
-      return nextItem;
+      persistItems(next);
+      return next;
     });
   }
 
   function stepSingleService(svc: NormalizedService, delta: number) {
-    const isSame = selectedOrderItem?.serviceId === svc.id;
-    const cur = isSame ? (selectedOrderItem?.qty ?? 0) : 0;
+    const cur = selectedItems[svc.id]?.qty ?? 0;
     const nextQty = Math.max(0, Math.round((cur + delta) * 100) / 100);
-    selectService(
-      svc,
-      nextQty,
-      isSame ? selectedOrderItem?.customPrice : undefined
-    );
+    selectService(svc, nextQty, selectedItems[svc.id]?.customPrice);
   }
 
   async function simpan(e: React.FormEvent) {
@@ -697,11 +713,10 @@ export default function OrderBaru() {
       })
     : "";
 
-  const itemNonKiloanTerpilih =
-    activeService &&
-    !MAIN_KILOAN_CATEGORIES.includes(activeService.category)
-      ? [activeService]
-      : [];
+  const itemNonKiloanTerpilih = services.filter(
+    (s) =>
+      !MAIN_KILOAN_CATEGORIES.includes(s.category) && selectedItems[s.id]
+  );
 
   return (
     <Shell auth={auth} fullBleed>
@@ -851,18 +866,17 @@ export default function OrderBaru() {
                 {layananUtamaByCat.length > 0 && (
                   <div className="st-services-grid">
                     {layananUtamaByCat.map(({ meta, variants }) => {
-                      const isCardSelected = activeService?.category === meta.id;
-                      const activeId = isCardSelected ? activeService.id : null;
-                      const activeVariant =
-                        variants.find((v) => v.id === activeId) ?? variants[0];
-                      const activeQty = isCardSelected
-                        ? (selectedOrderItem?.qty ?? 0)
-                        : 0;
+                      const selectedVariant = variants.find(
+                        (v) => selectedItems[v.id]
+                      );
+                      const isCardSelected = Boolean(selectedVariant);
+                      const activeId = selectedVariant?.id ?? null;
+                      const activeVariant = selectedVariant ?? variants[0];
+                      const activeQty =
+                        selectedItems[activeVariant.id]?.qty ?? 0;
                       const unitPrice =
-                        isCardSelected &&
-                        selectedOrderItem?.customPrice !== undefined
-                          ? selectedOrderItem.customPrice
-                          : activeVariant.price;
+                        selectedItems[activeVariant.id]?.customPrice ??
+                        activeVariant.price;
                       const calc = hitungTagihanItem(
                         activeQty,
                         unitPrice,
@@ -1092,12 +1106,12 @@ export default function OrderBaru() {
                   </div>
 
                   {/* Layanan non-kiloan yang sedang aktif dipilih */}
-                  {itemNonKiloanTerpilih.length > 0 && selectedOrderItem && (
+                  {itemNonKiloanTerpilih.length > 0 && (
                     <div className="st-extra-list">
                       {itemNonKiloanTerpilih.map((s) => {
-                        const qtyVal = selectedOrderItem.qty;
+                        const qtyVal = selectedItems[s.id]?.qty ?? 0;
                         const unitPrice =
-                          selectedOrderItem.customPrice ?? s.price;
+                          selectedItems[s.id]?.customPrice ?? s.price;
                         const calc = hitungTagihanItem(
                           qtyVal,
                           unitPrice,
@@ -1237,11 +1251,8 @@ export default function OrderBaru() {
 
                       <div className="st-extra-list">
                         {layananLainnyaTerfilter.map((s) => {
-                          const isRowSelected =
-                            selectedOrderItem?.serviceId === s.id;
-                          const qtyVal = isRowSelected
-                            ? (selectedOrderItem?.qty ?? 0)
-                            : 0;
+                          const isRowSelected = Boolean(selectedItems[s.id]);
+                          const qtyVal = selectedItems[s.id]?.qty ?? 0;
                           const unitLabel = formatUnitLabel(s.unit);
                           const step = s.unit === "m2" ? 0.5 : 1;
                           return (
@@ -1757,7 +1768,7 @@ export default function OrderBaru() {
                           setNama("");
                           setPelangganTerpilih(false);
                           setPhone("");
-                          setSelectedOrderItem(null);
+                          setSelectedItems({});
                           clearOrderDraft();
                           setCatatan("");
                           setBayar("belum_lunas");
