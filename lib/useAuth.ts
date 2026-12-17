@@ -27,14 +27,31 @@ export function useAuth(): AuthState {
 
   useEffect(() => {
     if (!supabase) {
+      if (typeof window !== "undefined") {
+        window.__kkAuthPending = false;
+        window.dispatchEvent(new Event("kk-auth-settled"));
+      }
       setState((s) => ({ ...s, loading: false }));
       return;
     }
     let aktif = true;
+    const markSettled = (delayMs = 0) => {
+      if (typeof window === "undefined") return;
+      const fire = () => {
+        window.__kkAuthPending = false;
+        window.dispatchEvent(new Event("kk-auth-settled"));
+      };
+      if (delayMs > 0) setTimeout(fire, delayMs);
+      else fire();
+    };
+    if (typeof window !== "undefined") {
+      window.__kkAuthPending = true;
+    }
     (async () => {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) {
         router.replace("/login");
+        markSettled(120);
         return;
       }
       const userId = sessionData.session.user.id;
@@ -54,6 +71,7 @@ export function useAuth(): AuthState {
             "Akun ini belum terhubung ke laundry. Jalankan langkah terakhir di supabase/schema.sql (insert ke tabel profiles) memakai UUID user ini: " +
             userId,
         });
+        markSettled();
         return;
       }
       const { data: laundry } = await supabase
@@ -70,6 +88,7 @@ export function useAuth(): AuthState {
         laundry: (laundry as Laundry) ?? null,
         error: "",
       });
+      markSettled();
     })();
 
     function handleLaundryUpdated(e: Event) {

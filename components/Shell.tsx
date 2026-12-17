@@ -81,7 +81,21 @@ export default function Shell({
   if (auth.loading) {
     return (
       <main className="st-page-container">
-        <div className="st-card">
+        <div
+          className="st-card"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            padding: "28px 18px",
+            textAlign: "center",
+          }}
+        >
+          <div className="st-splash-progress" style={{ width: 96 }}>
+            <div className="st-splash-progress-bar" />
+          </div>
           <p className="st-section-hint" style={{ margin: 0 }}>
             Memuat data kasir...
           </p>

@@ -3021,3 +3021,279 @@ input.st-price-input {
     line-height: 22px;
   }
 }
+
+/* ============================================================
+   Splash Screen — KilauKasir (Mobile & Responsive Launch)
+   ============================================================ */
+html[data-kk-splash="skip"] .st-splash-overlay {
+  display: none !important;
+}
+
+.st-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: var(--st-on-surface);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  opacity: 1;
+  transition: opacity 260ms cubic-bezier(0.3, 0, 1, 1);
+}
+
+.st-splash-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.st-splash-glow-tl {
+  position: absolute;
+  top: -84px;
+  left: -84px;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: rgba(211, 228, 254, 0.85);
+  filter: blur(56px);
+  pointer-events: none;
+}
+
+.st-splash-glow-br {
+  position: absolute;
+  bottom: 40px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 9999px;
+  background: rgba(186, 230, 253, 0.45);
+  filter: blur(54px);
+  pointer-events: none;
+}
+
+.st-splash-main {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 48px;
+  text-align: center;
+}
+
+.st-splash-hero-cluster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 340px;
+  width: 100%;
+}
+
+.st-splash-glow-center {
+  position: absolute;
+  top: 12px;
+  width: 210px;
+  height: 210px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(219, 234, 254, 0.72) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.st-splash-illus {
+  position: relative;
+  width: clamp(180px, 50vw, 224px);
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(15, 61, 130, 0.08));
+  animation: kkSplashEnter 420ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.st-splash-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.st-splash-bubbles {
+  animation: kkBubbleFloat 3.2s ease-in-out infinite;
+}
+
+.st-splash-wave {
+  animation: kkWaveSway 2.6s ease-in-out infinite;
+}
+
+.st-splash-brand-block {
+  margin-top: -4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: kkSplashUp 420ms cubic-bezier(0.2, 0, 0, 1) 80ms both;
+}
+
+.st-splash-title {
+  margin: 0;
+  font-family: var(--st-font-display);
+  font-size: clamp(28px, 7.6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+  color: #004ac6;
+}
+
+.st-splash-title span {
+  color: #2563eb;
+}
+
+.st-splash-subtitle {
+  font-family: var(--st-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--st-on-surface-variant);
+}
+
+.st-splash-outlet-pill {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--st-outline-variant);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  font-family: var(--st-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--st-primary);
+  animation: kkSplashUp 380ms cubic-bezier(0.2, 0, 0, 1) 140ms both;
+}
+
+.st-splash-loader-wrap {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: kkSplashUp 400ms cubic-bezier(0.2, 0, 0, 1) 180ms both;
+}
+
+.st-splash-progress {
+  position: relative;
+  width: 112px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.st-splash-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0f3d82, #2563eb, #38bdf8);
+  animation: kkProgressSlide 1.15s ease-in-out infinite;
+}
+
+.st-splash-loading-text {
+  font-family: var(--st-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--st-outline);
+}
+
+.st-splash-foam-bottom {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-height: 148px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.st-splash-foam-svg {
+  display: block;
+  width: 100%;
+  height: clamp(88px, 16vh, 136px);
+}
+
+@keyframes kkSplashEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kkSplashUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kkBubbleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes kkWaveSway {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes kkProgressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-splash-illus,
+  .st-splash-bubbles,
+  .st-splash-wave,
+  .st-splash-brand-block,
+  .st-splash-outlet-pill,
+  .st-splash-loader-wrap,
+  .st-splash-progress-bar {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .st-splash-overlay {
+    display: none !important;
+  }
+}

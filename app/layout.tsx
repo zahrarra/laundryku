@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import SplashScreen from "@/components/SplashScreen";
 import { DEFAULT_LAUNDRY_CONFIG } from "@/lib/config";
 import "./globals.css";
 
@@ -21,8 +22,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(location.pathname.indexOf('/nota/')===0||sessionStorage.getItem('kk_splash_done')==='1'){document.documentElement.setAttribute('data-kk-splash','skip');}}catch(e){}",
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -38,7 +45,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <SplashScreen />
+        {children}
+      </body>
     </html>
   );
 }
