@@ -215,11 +215,19 @@ export default function OrderBaru() {
   const saranPelanggan = useMemo(() => {
     const q = nama.trim().toLowerCase();
     if (q.length < 2 || pelangganTerpilih) return [];
-    return pelangganTersimpan
+    const kata = q
+      .split(/\s+/)
       .filter(
-        (c) =>
-          c.name.toLowerCase().includes(q) || c.phone.includes(q)
-      )
+        (k) => k.length >= 2 && !["ibu", "bapak", "pak", "bu"].includes(k)
+      );
+    return pelangganTersimpan
+      .filter((c) => {
+        const namaTersimpan = c.name.toLowerCase();
+        return (
+          c.phone.includes(q) ||
+          (kata.length > 0 && kata.every((k) => namaTersimpan.includes(k)))
+        );
+      })
       .slice(0, 6);
   }, [nama, pelangganTersimpan, pelangganTerpilih]);
 
