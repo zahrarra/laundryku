@@ -34,12 +34,11 @@ import {
 import { saveThermalMeta } from "@/lib/thermal";
 import { resolveLaundryIdentity } from "@/lib/config";
 import {
-  CATEGORY_MAP,
   clearOrderDraft,
   formatUnitLabel,
   hitungTagihanItem,
+  kategoriKiloanDari,
   loadOrderDraft,
-  MAIN_KILOAN_CATEGORIES,
   normalizeService,
   saveOrderDraft,
   type DraftOrderItem,
@@ -270,10 +269,14 @@ export default function OrderBaru() {
   }, [auth.profile, identity.code, sukses]);
 
   const layananUtamaByCat = useMemo(() => {
-    return MAIN_KILOAN_CATEGORIES.map((catId) => ({
-      meta: CATEGORY_MAP[catId],
-      variants: services.filter((s) => s.category === catId),
-    })).filter((g) => g.variants.length > 0);
+    return kategoriKiloanDari(services)
+      .map((meta) => ({
+        meta,
+        variants: services.filter(
+          (s) => s.category === meta.id && s.unit === "kg"
+        ),
+      }))
+      .filter((g) => g.variants.length > 0);
   }, [services]);
 
   const saranPelanggan = useMemo(() => {
@@ -297,7 +300,7 @@ export default function OrderBaru() {
 
   const items = useMemo(() => {
     const itemKiloan = services
-      .filter((svc) => MAIN_KILOAN_CATEGORIES.includes(svc.category))
+      .filter((svc) => svc.unit === "kg")
       .flatMap((svc) => {
       const entry = selectedItems[svc.id];
       if (!entry || entry.qty <= 0) return [];
@@ -409,7 +412,7 @@ export default function OrderBaru() {
       const existing = prev[svc.id];
       let carriedQty: number | undefined;
 
-      if (MAIN_KILOAN_CATEGORIES.includes(svc.category)) {
+      if (svc.unit === "kg") {
         Object.values(prev).forEach((item) => {
           if (item.serviceId === svc.id) return;
           const other = services.find((s) => s.id === item.serviceId);
@@ -937,7 +940,7 @@ export default function OrderBaru() {
                 </label>
               </article>
 
-              {/* Layanan Kiloan Terstruktur (Cuci Komplit, Cuci Lipat, Cuci Setrika) */}
+              {/* Layanan Kiloan Terstruktur (Cuci Komplit, Cuci Lipat, Setrika) */}
               <div className="st-services-group">
                 <div className="st-section-head">
                   <div>

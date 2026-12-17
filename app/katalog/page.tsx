@@ -9,14 +9,14 @@ import { supabase } from "@/lib/supabase";
 import { rupiah } from "@/lib/format";
 import type { Service, ServiceCategory } from "@/lib/types";
 import {
-  CATEGORY_MAP,
   formatUnitLabel,
   hitungTagihanItem,
+  kategoriKiloanDari,
+  labelKategori,
   loadOrderDraft,
-  MAIN_KILOAN_CATEGORIES,
+  metaKategori,
   normalizeService,
   saveOrderDraft,
-  SERVICE_CATEGORIES,
   type DraftOrderItem,
   type NormalizedService,
 } from "@/lib/pricing";
@@ -56,19 +56,17 @@ export default function KatalogLayanan() {
     return map;
   }, [services]);
 
-  const kategoriTersedia = useMemo(() => {
-    const present = new Set(services.map((s) => s.category));
-    return SERVICE_CATEGORIES.filter(
-      (c) => present.has(c.id) || c.group === "lainnya"
-    );
-  }, [services]);
+  const kategoriTersedia = useMemo(
+    () => kategoriKiloanDari(services),
+    [services]
+  );
 
   const tampil = useMemo(() => {
     return services.filter((s) => {
       if (kategori !== "semua" && s.category !== kategori) return false;
       if (!cari.trim()) return true;
       const q = cari.toLowerCase();
-      const catLabel = CATEGORY_MAP[s.category]?.label.toLowerCase() ?? "";
+      const catLabel = labelKategori(s.category).toLowerCase();
       return (
         s.name.toLowerCase().includes(q) ||
         s.duration_label.toLowerCase().includes(q) ||
@@ -131,8 +129,7 @@ export default function KatalogLayanan() {
             Katalog <span>Layanan Laundry</span>
           </h1>
           <p className="st-page-subtitle">
-            Jelajahi tarif kiloan (Cuci Komplit, Cuci Lipat, Cuci Setrika) dan
-            layanan satuan khusus (Sepatu, Karpet, Tas, Bed Cover, Boneka).
+            Tarif kiloan: Cuci Komplit, Cuci Lipat, Setrika.
           </p>
         </div>
 
@@ -169,8 +166,8 @@ export default function KatalogLayanan() {
 
       {/* Showcase 3 Kategori Kiloan Utama */}
       <section className="st-cat-summary-grid" aria-label="Kategori kiloan utama">
-        {MAIN_KILOAN_CATEGORIES.map((catId) => {
-          const meta = CATEGORY_MAP[catId];
+        {kategoriTersedia.map((meta) => {
+          const catId = meta.id;
           const catServices = services.filter((s) => s.category === catId);
           const minPrice = catServices.length
             ? Math.min(...catServices.map((s) => s.price))
@@ -309,7 +306,7 @@ export default function KatalogLayanan() {
       ) : (
         <div className="st-grid-3">
           {tampil.map((svc) => {
-            const cat = CATEGORY_MAP[svc.category] ?? CATEGORY_MAP.lainnya;
+            const cat = metaKategori(svc.category);
             const current = draft[svc.id];
             const activeQty = current?.qty ?? 0;
             const unitPrice =

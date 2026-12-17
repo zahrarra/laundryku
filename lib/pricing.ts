@@ -38,60 +38,6 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     photo: "/images/service-setrika-uap.jpg",
     description: "Cuci & setrika uap halus dengan tarif per kg tersendiri.",
   },
-  {
-    id: "sepatu",
-    label: "Laundry Sepatu",
-    group: "lainnya",
-    icon: "steps",
-    defaultUnit: "pasang",
-    photo: "/images/service-dry-clean.jpg",
-    description: "Deep clean sepatu kanvas, kulit, sneakers, dan suede.",
-  },
-  {
-    id: "karpet",
-    label: "Laundry Karpet",
-    group: "lainnya",
-    icon: "texture",
-    defaultUnit: "m2",
-    photo: "/images/service-cuci-komplit.jpg",
-    description: "Cuci karpet rumah, kantor, atau sajadah hitung per m²/unit.",
-  },
-  {
-    id: "tas",
-    label: "Laundry Tas",
-    group: "lainnya",
-    icon: "backpack",
-    defaultUnit: "pcs",
-    photo: "/images/service-dry-clean.jpg",
-    description: "Pembersihan tas ransel, tas kerja, koper, dan tas sekolah.",
-  },
-  {
-    id: "bed_cover",
-    label: "Laundry Bed Cover",
-    group: "lainnya",
-    icon: "bed",
-    defaultUnit: "pcs",
-    photo: "/images/service-cuci-komplit.jpg",
-    description: "Cuci bed cover, selimut, sprei besar, dan quilt.",
-  },
-  {
-    id: "boneka",
-    label: "Laundry Boneka",
-    group: "lainnya",
-    icon: "toys",
-    defaultUnit: "pcs",
-    photo: "/images/service-setrika-uap.jpg",
-    description: "Cuci higienis boneka kecil hingga jumbo dengan pengeringan lembut.",
-  },
-  {
-    id: "lainnya",
-    label: "Layanan Lainnya",
-    group: "lainnya",
-    icon: "dry_cleaning",
-    defaultUnit: "pcs",
-    photo: "/images/service-dry-clean.jpg",
-    description: "Gorden, jas, kebaya, stroller, atau item khusus lainnya.",
-  },
 ];
 
 export const MAIN_KILOAN_CATEGORIES: ServiceCategory[] = [
@@ -105,6 +51,53 @@ export const CATEGORY_MAP: Record<ServiceCategory, CategoryMeta> =
     ServiceCategory,
     CategoryMeta
   >;
+
+/** Slug kategori dari nama yang ditulis kasir, mis. "Cuci Kering" -> "cuci_kering". */
+export function slugKategori(nama: string): string {
+  return (nama || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+/** Label tampil kategori: bawaan dari peta, custom dari slug-nya. */
+export function labelKategori(id: string): string {
+  if (CATEGORY_MAP[id]) return CATEGORY_MAP[id].label;
+  return (id || "")
+    .split("_")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+/** Meta kategori; custom memakai foto/ikon bawaan kiloan. */
+export function metaKategori(id: string): CategoryMeta {
+  return (
+    CATEGORY_MAP[id] ?? {
+      id,
+      label: labelKategori(id),
+      group: "utama",
+      icon: "local_laundry_service",
+      defaultUnit: "kg",
+      photo: "/images/service-cuci-komplit.jpg",
+      description: "",
+    }
+  );
+}
+
+/** Kategori kiloan tampil: bawaan + custom dari layanan aktif satuan kg. */
+export function kategoriKiloanDari(
+  services: { category: string; unit: string; is_active?: boolean }[]
+): CategoryMeta[] {
+  const ids = [...MAIN_KILOAN_CATEGORIES];
+  services.forEach((s) => {
+    if (s.unit === "kg" && s.category && !ids.includes(s.category)) {
+      ids.push(s.category);
+    }
+  });
+  return ids.map(metaKategori);
+}
 
 export const UNIT_OPTIONS: { value: ServiceUnit; label: string }[] = [
   { value: "kg", label: "per kg" },
@@ -250,56 +243,6 @@ export const PAKET_LAYANAN_STANDAR: StandardServiceTemplate[] = [
     sort_order: 12,
   },
   // D. Layanan Laundry Lainnya (non-kiloan)
-  {
-    name: "Laundry Sepatu",
-    category: "sepatu",
-    duration_label: "2 Hari",
-    duration_days: 2,
-    min_qty: 1,
-    unit: "pasang",
-    price: 35000,
-    sort_order: 13,
-  },
-  {
-    name: "Laundry Karpet",
-    category: "karpet",
-    duration_label: "3 Hari",
-    duration_days: 3,
-    min_qty: 1,
-    unit: "m2",
-    price: 20000,
-    sort_order: 14,
-  },
-  {
-    name: "Laundry Tas",
-    category: "tas",
-    duration_label: "2 Hari",
-    duration_days: 2,
-    min_qty: 1,
-    unit: "pcs",
-    price: 30000,
-    sort_order: 15,
-  },
-  {
-    name: "Laundry Bed Cover",
-    category: "bed_cover",
-    duration_label: "2 Hari",
-    duration_days: 2,
-    min_qty: 1,
-    unit: "pcs",
-    price: 25000,
-    sort_order: 16,
-  },
-  {
-    name: "Laundry Boneka",
-    category: "boneka",
-    duration_label: "2 Hari",
-    duration_days: 2,
-    min_qty: 1,
-    unit: "pcs",
-    price: 20000,
-    sort_order: 17,
-  },
 ];
 
 export interface NormalizedService extends Service {
@@ -311,18 +254,9 @@ export interface NormalizedService extends Service {
 
 export function inferCategory(name: string, unit: string): ServiceCategory {
   const lower = (name || "").toLowerCase();
-  if (lower.includes("komplit")) return "cuci_komplit";
   if (lower.includes("lipat")) return "cuci_lipat";
   if (lower.includes("setrika")) return "cuci_setrika";
-  if (lower.includes("sepatu")) return "sepatu";
-  if (lower.includes("karpet")) return "karpet";
-  if (lower.includes("tas")) return "tas";
-  if (lower.includes("bed cover") || lower.includes("bedcover")) {
-    return "bed_cover";
-  }
-  if (lower.includes("boneka")) return "boneka";
-  if (unit === "kg") return "cuci_komplit";
-  return "lainnya";
+  return "cuci_komplit";
 }
 
 export function inferDurationLabel(name: string): string {
@@ -344,10 +278,9 @@ export function inferDurationDays(label: string): number {
 }
 
 export function normalizeService(raw: Service): NormalizedService {
-  const validCats = new Set(SERVICE_CATEGORIES.map((c) => c.id));
   const category =
-    raw.category && validCats.has(raw.category)
-      ? raw.category
+    raw.category && raw.category.trim()
+      ? raw.category.trim()
       : inferCategory(raw.name, raw.unit);
   const duration_label =
     raw.duration_label && raw.duration_label.trim()

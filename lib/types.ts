@@ -1,16 +1,7 @@
 export type OrderStatus = "diterima" | "proses" | "selesai" | "diambil";
 export type PaymentStatus = "belum_lunas" | "lunas";
 
-export type ServiceCategory =
-  | "cuci_komplit"
-  | "cuci_lipat"
-  | "cuci_setrika"
-  | "sepatu"
-  | "karpet"
-  | "tas"
-  | "bed_cover"
-  | "boneka"
-  | "lainnya";
+export type ServiceCategory = string;
 
 export type ServiceUnit = "kg" | "pcs" | "pasang" | "m2" | "set" | string;
 

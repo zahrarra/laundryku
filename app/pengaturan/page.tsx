@@ -17,12 +17,13 @@ import {
 } from "@/lib/config";
 import { formatNomorNota, tanggalKode } from "@/lib/nota";
 import {
-  CATEGORY_MAP,
   formatUnitLabel,
-  MAIN_KILOAN_CATEGORIES,
+  labelKategori,
+  metaKategori,
   normalizeService,
   PAKET_LAYANAN_STANDAR,
   SERVICE_CATEGORIES,
+  slugKategori,
   UNIT_OPTIONS,
   type NormalizedService,
 } from "@/lib/pricing";
@@ -66,6 +67,10 @@ export default function Pengaturan() {
   const [seeding, setSeeding] = useState(false);
   // Daftar layanan ringkas: hanya satu form edit terbuka dalam satu waktu.
   const [terbukaId, setTerbukaId] = useState<string | null>(null);
+  const [kategoriBaru, setKategoriBaru] = useState("");
+  const [kategoriBaruEdit, setKategoriBaruEdit] = useState<
+    Record<string, string>
+  >({});
 
   useEffect(() => {
     if (auth.laundry) {
@@ -371,9 +376,17 @@ export default function Pengaturan() {
     setError("");
     setPesan("");
 
+    const kategoriEdit =
+      svc.category === "__baru"
+        ? slugKategori(kategoriBaruEdit[svc.id] ?? "")
+        : svc.category;
+    if (!kategoriEdit) {
+      setError("Isi nama kategori baru dulu.");
+      return;
+    }
     const fullPayload = {
       name: svc.name.trim(),
-      category: svc.category,
+      category: kategoriEdit,
       duration_label: svc.duration_label.trim(),
       duration_days: Math.max(0, Number(svc.duration_days) || 0),
       min_qty: Math.max(0, Number(svc.min_qty) || 0),
@@ -428,10 +441,18 @@ export default function Pengaturan() {
     setError("");
     setPesan("");
 
+    const kategoriDipakai =
+      baru.category === "__baru"
+        ? slugKategori(kategoriBaru)
+        : baru.category;
+    if (!kategoriDipakai) {
+      setError("Isi nama kategori baru dulu.");
+      return;
+    }
     const fullRow = {
       laundry_id: auth.profile.laundry_id,
       name: baru.name.trim(),
-      category: baru.category,
+      category: kategoriDipakai,
       duration_label: baru.duration_label.trim(),
       duration_days: Math.max(0, parseInt(baru.duration_days, 10) || 0),
       min_qty: Math.max(0, parseFloat(baru.min_qty) || 1),
@@ -472,6 +493,7 @@ export default function Pengaturan() {
       setPesan("Layanan baru ditambahkan.");
     }
 
+    setKategoriBaru("");
     setBaru({
       name: "",
       category: "cuci_komplit",
@@ -551,6 +573,14 @@ export default function Pengaturan() {
     );
   }
 
+  const daftarKategori = useMemo(() => {
+    const ids = SERVICE_CATEGORIES.map((c) => c.id);
+    services.forEach((sv) => {
+      if (sv.category && !ids.includes(sv.category)) ids.push(sv.category);
+    });
+    return ids.map((id) => ({ id, label: labelKategori(id) }));
+  }, [services]);
+
   const catCounts = useMemo(() => {
     const map: Record<string, number> = {};
     services.forEach((s) => {
@@ -573,9 +603,7 @@ export default function Pengaturan() {
   }, [services, filterCat, cari]);
 
   const aktifCount = services.filter((s) => s.is_active).length;
-  const kiloanCount = services.filter((s) =>
-    MAIN_KILOAN_CATEGORIES.includes(s.category)
-  ).length;
+  const kiloanCount = services.filter((s) => s.unit === "kg").length;
   const nonKiloanCount = services.length - kiloanCount;
   const currentIdentity = resolveLaundryIdentity(auth.laundry);
 
@@ -665,7 +693,7 @@ export default function Pengaturan() {
               {kiloanCount} Paket
             </div>
             <span className="st-kpi-sub">
-              Cuci Komplit, Cuci Lipat, Cuci Setrika
+              Cuci Komplit, Cuci Lipat, Setrika
             </span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-teal">
@@ -682,7 +710,7 @@ export default function Pengaturan() {
               {nonKiloanCount} Item
             </div>
             <span className="st-kpi-sub">
-              Sepatu, Karpet, Tas, Bed Cover, Boneka
+              Diisi manual saat order
             </span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-navy">
@@ -1005,23 +1033,27 @@ export default function Pengaturan() {
                 id="baruCat"
                 className="st-input"
                 value={baru.category}
-                onChange={(e) => {
-                  const cat = e.target.value as ServiceCategory;
-                  const meta = CATEGORY_MAP[cat];
-                  setBaru({
-                    ...baru,
-                    category: cat,
-                    unit: meta?.defaultUnit ?? "pcs",
-                    min_qty: meta?.defaultUnit === "kg" ? baru.min_qty : "1",
-                  });
-                }}
+                onChange={(e) =>
+                  setBaru({ ...baru, category: e.target.value, unit: "kg" })
+                }
               >
-                {SERVICE_CATEGORIES.map((c) => (
+                {daftarKategori.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
                 ))}
+                <option value="__baru">Kategori baru...</option>
               </select>
+              {baru.category === "__baru" && (
+                <input
+                  className="st-input"
+                  style={{ marginTop: 8 }}
+                  placeholder="Nama kategori, mis. Cuci Kering"
+                  value={kategoriBaru}
+                  onChange={(e) => setKategoriBaru(e.target.value)}
+                  required
+                />
+              )}
             </label>
 
             <label className="st-field" htmlFor="baruNama">
@@ -1158,7 +1190,7 @@ export default function Pengaturan() {
           >
             Semua ({services.length})
           </button>
-          {SERVICE_CATEGORIES.map((c) => (
+          {daftarKategori.map((c) => (
             <button
               key={c.id}
               type="button"
@@ -1177,7 +1209,7 @@ export default function Pengaturan() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {layananTerfilter.map((svc) => {
-              const catMeta = CATEGORY_MAP[svc.category] ?? CATEGORY_MAP.lainnya;
+              const catMeta = metaKategori(svc.category);
               const terbuka = terbukaId === svc.id;
               return (
                 <div
@@ -1231,8 +1263,16 @@ export default function Pengaturan() {
                     </span>
                     <button
                       type="button"
-                      className="st-btn-outline"
-                      style={{ minHeight: 36, padding: "6px 14px" }}
+                      style={{
+                        minHeight: 36,
+                        padding: "6px 14px",
+                        borderRadius: 10,
+                        border: "1px solid #dbeafe",
+                        background: "#eff6ff",
+                        color: "#0b2d61",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
                       onClick={() => setTerbukaId(terbuka ? null : svc.id)}
                     >
                       {terbuka ? "Tutup" : "Ubah"}
@@ -1292,12 +1332,27 @@ export default function Pengaturan() {
                           })
                         }
                       >
-                        {SERVICE_CATEGORIES.map((c) => (
+                        {daftarKategori.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.label}
                           </option>
                         ))}
+                        <option value="__baru">Kategori baru...</option>
                       </select>
+                      {svc.category === "__baru" && (
+                        <input
+                          className="st-input"
+                          style={{ marginTop: 8 }}
+                          placeholder="Nama kategori, mis. Cuci Kering"
+                          value={kategoriBaruEdit[svc.id] ?? ""}
+                          onChange={(e) =>
+                            setKategoriBaruEdit((prev) => ({
+                              ...prev,
+                              [svc.id]: e.target.value,
+                            }))
+                          }
+                        />
+                      )}
                     </label>
                   </div>
 
