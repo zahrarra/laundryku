@@ -265,10 +265,10 @@ export async function generateNotaImage(
   const headerH = 26 + headerContentH + 26;
   const subBandH = 54;
 
-  // Item aktif (1 nota = 1 layanan, tetap aman jika array > 1)
-  const activeItems = payload.items.slice(0, 1);
+  // Semua layanan dalam satu nota ditampilkan
+  const activeItems = payload.items;
   mctx.font = `700 21px ${fontBody}`;
-  let itemBoxH = 20;
+  let itemBoxH = -12;
   const computedItems = activeItems.map((item) => {
     const qtyNum = Number(item.qty) || 0;
     const priceNum = Number(item.price) || 0;
@@ -288,7 +288,7 @@ export async function generateNotaImage(
       28 +
       (minApplied ? 28 : 0) +
       18;
-    itemBoxH = boxH;
+    itemBoxH += boxH + 12;
     return {
       svcLines,
       qtyText: `${qtyNum} ${unitLabel} × ${rupiah(priceNum)}`,
@@ -520,7 +520,7 @@ export async function generateNotaImage(
   y += 28;
 
   if (computedItems.length > 0) {
-    const item = computedItems[0];
+   for (const item of computedItems) {
     drawRoundedRect(ctx, leftX, y, innerW, item.boxH, 14);
     ctx.fillStyle = "#f8fafc";
     ctx.fill();
@@ -554,7 +554,9 @@ export async function generateNotaImage(
       ctx.fillText(item.minText, leftX + 18, iy);
     }
 
-    y += item.boxH;
+    y += item.boxH + 12;
+   }
+    y -= 12;
   } else {
     ctx.fillStyle = "#64748b";
     ctx.font = `500 17px ${fontBody}`;
