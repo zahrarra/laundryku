@@ -343,6 +343,28 @@ export default function Pengaturan() {
     setError(err1?.message ?? "Gagal menyimpan profil laundry.");
   }
 
+  async function hapusLayanan(svc: NormalizedService) {
+    if (!supabase) return;
+    const yakin = window.confirm(
+      `Hapus layanan "${svc.name}"? Nota lama tetap aman.`
+    );
+    if (!yakin) return;
+    setSavingId(svc.id);
+    setError("");
+    setPesan("");
+    const { error: err } = await supabase
+      .from("services")
+      .delete()
+      .eq("id", svc.id);
+    setSavingId(null);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setServices((prev) => prev.filter((x) => x.id !== svc.id));
+    setPesan(`Layanan "${svc.name}" dihapus.`);
+  }
+
   async function simpanLayanan(svc: NormalizedService) {
     if (!supabase) return;
     setSavingId(svc.id);
@@ -1406,6 +1428,24 @@ export default function Pengaturan() {
                         onClick={() => simpanLayanan(svc)}
                       >
                         {savingId === svc.id ? "Menyimpan..." : "Simpan"}
+                      </button>
+                      <button
+                        type="button"
+                        style={{
+                          width: "auto",
+                          minHeight: 42,
+                          padding: "8px 18px",
+                          borderRadius: 10,
+                          border: "1px solid #fecaca",
+                          background: "#fef2f2",
+                          color: "#b91c1c",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                        disabled={savingId === svc.id}
+                        onClick={() => hapusLayanan(svc)}
+                      >
+                        Hapus
                       </button>
                     </div>
                   </div>
