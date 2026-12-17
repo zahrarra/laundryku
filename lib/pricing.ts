@@ -31,7 +31,7 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
   },
   {
     id: "cuci_setrika",
-    label: "Cuci Setrika",
+    label: "Setrika",
     group: "utama",
     icon: "iron",
     defaultUnit: "kg",
@@ -208,9 +208,9 @@ export const PAKET_LAYANAN_STANDAR: StandardServiceTemplate[] = [
     price: 12000,
     sort_order: 8,
   },
-  // C. Cuci Setrika (harga per kg tersendiri)
+  // C. Setrika (harga per kg tersendiri)
   {
-    name: "Cuci Setrika · 3 Hari",
+    name: "Setrika · 3 Hari",
     category: "cuci_setrika",
     duration_label: "3 Hari",
     duration_days: 3,
@@ -220,7 +220,7 @@ export const PAKET_LAYANAN_STANDAR: StandardServiceTemplate[] = [
     sort_order: 9,
   },
   {
-    name: "Cuci Setrika · 2 Hari",
+    name: "Setrika · 2 Hari",
     category: "cuci_setrika",
     duration_label: "2 Hari",
     duration_days: 2,
@@ -230,7 +230,7 @@ export const PAKET_LAYANAN_STANDAR: StandardServiceTemplate[] = [
     sort_order: 10,
   },
   {
-    name: "Cuci Setrika · 1 Hari",
+    name: "Setrika · 1 Hari",
     category: "cuci_setrika",
     duration_label: "1 Hari",
     duration_days: 1,
@@ -240,7 +240,7 @@ export const PAKET_LAYANAN_STANDAR: StandardServiceTemplate[] = [
     sort_order: 11,
   },
   {
-    name: "Cuci Setrika · Kilat",
+    name: "Setrika · Kilat",
     category: "cuci_setrika",
     duration_label: "Kilat",
     duration_days: 0,
@@ -366,6 +366,7 @@ export function normalizeService(raw: Service): NormalizedService {
 
   return {
     ...raw,
+    name: raw.name.replace(/^Cuci Setrika\b/, "Setrika"),
     price: Number(raw.price) || 0,
     category,
     duration_label,
