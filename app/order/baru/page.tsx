@@ -18,7 +18,7 @@ import {
 import { useAuth } from "@/lib/useAuth";
 import { supabase } from "@/lib/supabase";
 import { hariIni, linkWa, rupiah, tambahHari, tanggal } from "@/lib/format";
-import type { Order, PaymentStatus, Service, ServiceCategory } from "@/lib/types";
+import type { Order, PaymentStatus, Service } from "@/lib/types";
 import { STATUS_LABEL } from "@/lib/types";
 import {
   buildWaNotaMessage,
@@ -42,7 +42,6 @@ import {
   MAIN_KILOAN_CATEGORIES,
   normalizeService,
   saveOrderDraft,
-  SERVICE_CATEGORIES,
   type DraftOrderItem,
   type NormalizedService,
 } from "@/lib/pricing";
@@ -57,10 +56,16 @@ export default function OrderBaru() {
   const [selectedItems, setSelectedItems] = useState<
     Record<string, DraftOrderItem>
   >({});
-  const [extraCatFilter, setExtraCatFilter] = useState<
-    "semua" | ServiceCategory
-  >("semua");
-  const [showExtraPicker, setShowExtraPicker] = useState(false);
+  // Layanan khusus diisi manual oleh kasir (mis. laundry sepatu),
+  // tidak diatur di Pengaturan dan tidak tampil sebagai kartu/picker.
+  const [itemManual, setItemManual] = useState<
+    { id: string; name: string; qty: number; unit: string; price: number }[]
+  >([]);
+  const [namaManual, setNamaManual] = useState("");
+  const [qtyManual, setQtyManual] = useState("1");
+  const [satuanManual, setSatuanManual] = useState("pcs");
+  const [hargaManual, setHargaManual] = useState("");
+  const [errorManual, setErrorManual] = useState("");
   // Satu kartu kiloan tampil; kategori dipilih lewat chip bergulir di atasnya.
   const [kategoriUtamaAktif, setKategoriUtamaAktif] = useState<string | null>(
     null
@@ -216,24 +221,6 @@ export default function OrderBaru() {
     })).filter((g) => g.variants.length > 0);
   }, [services]);
 
-  const layananLainnya = useMemo(
-    () =>
-      services.filter(
-        (s) => !MAIN_KILOAN_CATEGORIES.includes(s.category)
-      ),
-    [services]
-  );
-
-  const kategoriLainnyaTersedia = useMemo(() => {
-    const ids = new Set(layananLainnya.map((s) => s.category));
-    return SERVICE_CATEGORIES.filter((c) => ids.has(c.id));
-  }, [layananLainnya]);
-
-  const layananLainnyaTerfilter = useMemo(() => {
-    if (extraCatFilter === "semua") return layananLainnya;
-    return layananLainnya.filter((s) => s.category === extraCatFilter);
-  }, [layananLainnya, extraCatFilter]);
-
   const saranPelanggan = useMemo(() => {
     const q = nama.trim().toLowerCase();
     if (q.length < 2 || pelangganTerpilih) return [];
@@ -254,7 +241,9 @@ export default function OrderBaru() {
   }, [nama, pelangganTersimpan, pelangganTerpilih]);
 
   const items = useMemo(() => {
-    return services.flatMap((svc) => {
+    const itemKiloan = services
+      .filter((svc) => MAIN_KILOAN_CATEGORIES.includes(svc.category))
+      .flatMap((svc) => {
       const entry = selectedItems[svc.id];
       if (!entry || entry.qty <= 0) return [];
       const unitPrice =
@@ -275,9 +264,24 @@ export default function OrderBaru() {
           price: unitPrice,
           subtotal: calc.subtotal,
         },
-      ];
-    });
-  }, [services, selectedItems]);
+        ];
+      });
+    const itemKhusus = itemManual.map((m) => ({
+      service_id: null as string | null,
+      service_name: m.name,
+      category: "khusus",
+      duration_label: "",
+      duration_days: 0,
+      min_qty: 0,
+      unit: m.unit,
+      qty: m.qty,
+      billedQty: m.qty,
+      isMinimumApplied: false,
+      price: m.price,
+      subtotal: Math.round(m.qty * m.price),
+    }));
+    return [...itemKiloan, ...itemKhusus];
+  }, [services, selectedItems, itemManual]);
 
   const total = items.reduce((s, i) => s + i.subtotal, 0);
   const uangBayar = parseInt(uangBayarInput.replace(/\D/g, ""), 10) || 0;
@@ -387,11 +391,48 @@ export default function OrderBaru() {
     selectService(svc, nextQty, selectedItems[svc.id]?.customPrice);
   }
 
+  function tambahItemManual() {
+    const name = namaManual.trim();
+    const qty = parseFloat(qtyManual.replace(",", ".")) || 0;
+    const price = parseInt(hargaManual.replace(/\D/g, ""), 10) || 0;
+    const unit = satuanManual.trim() || "pcs";
+    if (!name) {
+      setErrorManual("Isi nama layanan khusus dulu, misalnya Laundry Sepatu.");
+      return;
+    }
+    if (qty <= 0) {
+      setErrorManual("Jumlah harus lebih dari 0.");
+      return;
+    }
+    if (price < 0) {
+      setErrorManual("Harga tidak boleh negatif.");
+      return;
+    }
+    setErrorManual("");
+    setItemManual((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-${prev.length}`,
+        name,
+        qty: Math.round(qty * 100) / 100,
+        unit,
+        price,
+      },
+    ]);
+    setNamaManual("");
+    setQtyManual("1");
+    setHargaManual("");
+  }
+
+  function hapusItemManual(id: string) {
+    setItemManual((prev) => prev.filter((m) => m.id !== id));
+  }
+
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !auth.profile) return;
     if (items.length === 0) {
-      setError("Pilih minimal satu layanan dengan jumlah lebih dari 0.");
+      setError("Pilih layanan kiloan atau tambah layanan khusus dulu.");
       return;
     }
     setLoading(true);
@@ -716,11 +757,6 @@ export default function OrderBaru() {
         notaUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/nota/${sukses.token}`,
       })
     : "";
-
-  const itemNonKiloanTerpilih = services.filter(
-    (s) =>
-      !MAIN_KILOAN_CATEGORIES.includes(s.category) && selectedItems[s.id]
-  );
 
   return (
     <Shell auth={auth} fullBleed>
@@ -1113,271 +1149,126 @@ export default function OrderBaru() {
                 )}
               </div>
 
-              {/* Layanan Tambahan / Non-Kiloan (Ringkas & Tidak Memenuhi Halaman) */}
-              {layananLainnya.length > 0 && (
-                <article className="st-pos-panel st-services-group">
-                  <div className="st-section-head">
-                    <div>
-                      <h2 className="st-section-h2" style={{ fontSize: 17 }}>
-                        Layanan <span>Non-Kiloan &amp; Khusus</span>
-                      </h2>
-                      <span className="st-section-hint">
-                        Sepatu, karpet, tas, bed cover, boneka &amp; lainnya
-                        (harga per item fleksibel)
-                      </span>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <button
-                        type="button"
-                        className="st-btn-outline"
-                        style={{ minHeight: 38, padding: "6px 12px" }}
-                        onClick={() => setShowExtraPicker((v) => !v)}
-                      >
-                        <span
-                          className="material-symbols-outlined"
-                          style={{ fontSize: 18 }}
-                          aria-hidden="true"
-                        >
-                          {showExtraPicker ? "expand_less" : "add_circle"}
-                        </span>
-                        <span>
-                          {showExtraPicker
-                            ? "Tutup Pilihan"
-                            : "Pilih Layanan Lain"}
-                        </span>
-                      </button>
-                      <Link
-                        href="/katalog"
-                        className="st-btn-soft"
-                        style={{
-                          width: "auto",
-                          minHeight: 38,
-                          padding: "6px 12px",
-                        }}
-                      >
-                        <span>Buka Katalog</span>
-                      </Link>
-                    </div>
+              {/* Layanan Khusus: kasir isi manual, mis. laundry sepatu */}
+              <article className="st-pos-panel st-services-group">
+                <div className="st-section-head">
+                  <div>
+                    <h2 className="st-section-h2" style={{ fontSize: 17 }}>
+                      Layanan <span>Khusus (isi manual)</span>
+                    </h2>
+                    <span className="st-section-hint">
+                      Sepatu, karpet, tas, bed cover, boneka &amp; lainnya.
+                      Isi nama, jumlah, satuan, dan harga sendiri.
+                    </span>
                   </div>
+                </div>
 
-                  {/* Layanan non-kiloan yang sedang aktif dipilih */}
-                  {itemNonKiloanTerpilih.length > 0 && (
-                    <div className="st-extra-list">
-                      {itemNonKiloanTerpilih.map((s) => {
-                        const qtyVal = selectedItems[s.id]?.qty ?? 0;
-                        const unitPrice =
-                          selectedItems[s.id]?.customPrice ?? s.price;
-                        const calc = hitungTagihanItem(
-                          qtyVal,
-                          unitPrice,
-                          s.min_qty
-                        );
-                        const unitLabel = formatUnitLabel(s.unit);
-                        const step = s.unit === "m2" ? 0.5 : 1;
-
-                        return (
-                          <div className="st-extra-row is-selected" key={s.id}>
-                            <div style={{ minWidth: 160 }}>
-                              <div className="st-nota-item-name">{s.name}</div>
-                              <div className="st-service-price tabular-nums">
-                                Subtotal: {rupiah(calc.subtotal)}
-                              </div>
-                            </div>
-
-                            <div className="st-extra-controls">
-                              <label
-                                className="st-price-inline"
-                                title={`Harga per ${unitLabel}`}
-                              >
-                                <span className="st-section-hint">Rp</span>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={500}
-                                  value={unitPrice}
-                                  onChange={(e) =>
-                                    selectService(
-                                      s,
-                                      qtyVal,
-                                      Math.max(0, Number(e.target.value) || 0)
-                                    )
-                                  }
-                                  aria-label={`Harga per ${unitLabel} ${s.name}`}
-                                  className="st-price-input tabular-nums"
-                                />
-                                <span className="st-section-hint">
-                                  /{unitLabel}
-                                </span>
-                              </label>
-
-                              <button
-                                type="button"
-                                onClick={() => stepSingleService(s, -step)}
-                                aria-label={`Kurangi ${s.name}`}
-                                className="st-qty-btn-minus"
-                              >
-                                <span
-                                  className="material-symbols-outlined"
-                                  aria-hidden="true"
-                                >
-                                  remove
-                                </span>
-                              </button>
-                              <div
-                                className="st-qty-input-wrap"
-                                style={{ width: 92, flex: "none" }}
-                              >
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={step}
-                                  value={qtyVal || ""}
-                                  placeholder="0"
-                                  onChange={(e) =>
-                                    selectService(
-                                      s,
-                                      parseFloat(e.target.value) || 0,
-                                      unitPrice
-                                    )
-                                  }
-                                  aria-label={`Jumlah ${s.name}`}
-                                  className="st-qty-input tabular-nums"
-                                />
-                                <span className="st-qty-unit">{unitLabel}</span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => stepSingleService(s, step)}
-                                aria-label={`Tambah ${s.name}`}
-                                className="st-qty-btn-plus-soft"
-                              >
-                                <span
-                                  className="material-symbols-outlined"
-                                  aria-hidden="true"
-                                >
-                                  add
-                                </span>
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* Picker ringkas saat dibuka */}
-                  {showExtraPicker && (
-                    <div
-                      style={{
-                        borderTop: "1px solid var(--st-surface-dim)",
-                        paddingTop: 12,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                      }}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+                    gap: 8,
+                    alignItems: "end",
+                  }}
+                >
+                  <label className="st-field">
+                    <span className="st-field-label">Nama layanan</span>
+                    <input
+                      type="text"
+                      value={namaManual}
+                      onChange={(e) => setNamaManual(e.target.value)}
+                      placeholder="Mis. Laundry Sepatu"
+                      className="st-input"
+                    />
+                  </label>
+                  <label className="st-field">
+                    <span className="st-field-label">Jumlah</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={qtyManual}
+                      onChange={(e) => setQtyManual(e.target.value)}
+                      className="st-input tabular-nums"
+                    />
+                  </label>
+                  <label className="st-field">
+                    <span className="st-field-label">Satuan</span>
+                    <input
+                      type="text"
+                      value={satuanManual}
+                      onChange={(e) => setSatuanManual(e.target.value)}
+                      placeholder="pcs"
+                      className="st-input"
+                    />
+                  </label>
+                  <label className="st-field">
+                    <span className="st-field-label">Harga (Rp)</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={hargaManual}
+                      onChange={(e) =>
+                        setHargaManual(e.target.value.replace(/\D/g, ""))
+                      }
+                      placeholder="Mis. 25000"
+                      className="st-input st-input-mono tabular-nums"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="st-btn-outline"
+                    style={{ minHeight: 42, padding: "8px 14px" }}
+                    onClick={tambahItemManual}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 18 }}
+                      aria-hidden="true"
                     >
-                      <div className="st-chip-row">
+                      add_circle
+                    </span>
+                    <span>Tambah</span>
+                  </button>
+                </div>
+                {errorManual && (
+                  <p
+                    role="alert"
+                    style={{ color: "#b91c1c", fontSize: 13, margin: "8px 0 0" }}
+                  >
+                    {errorManual}
+                  </p>
+                )}
+
+                {itemManual.length > 0 && (
+                  <div className="st-extra-list" style={{ marginTop: 12 }}>
+                    {itemManual.map((m) => (
+                      <div className="st-extra-row is-selected" key={m.id}>
+                        <div style={{ minWidth: 160 }}>
+                          <div className="st-nota-item-name">{m.name}</div>
+                          <div className="st-service-price tabular-nums">
+                            {m.qty} {m.unit} x {rupiah(m.price)} ={" "}
+                            {rupiah(Math.round(m.qty * m.price))}
+                          </div>
+                        </div>
                         <button
                           type="button"
-                          className={
-                            extraCatFilter === "semua"
-                              ? "st-chip active"
-                              : "st-chip"
-                          }
-                          onClick={() => setExtraCatFilter("semua")}
+                          onClick={() => hapusItemManual(m.id)}
+                          aria-label={`Hapus ${m.name}`}
+                          className="st-qty-btn-minus"
                         >
-                          Semua
-                        </button>
-                        {kategoriLainnyaTersedia.map((cat) => (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            className={
-                              extraCatFilter === cat.id
-                                ? "st-chip active"
-                                : "st-chip"
-                            }
-                            onClick={() => setExtraCatFilter(cat.id)}
+                          <span
+                            className="material-symbols-outlined"
+                            aria-hidden="true"
                           >
-                            {cat.label}
-                          </button>
-                        ))}
+                            delete
+                          </span>
+                        </button>
                       </div>
-
-                      <div className="st-extra-list">
-                        {layananLainnyaTerfilter.map((s) => {
-                          const isRowSelected = Boolean(selectedItems[s.id]);
-                          const qtyVal = selectedItems[s.id]?.qty ?? 0;
-                          const unitLabel = formatUnitLabel(s.unit);
-                          const step = s.unit === "m2" ? 0.5 : 1;
-                          return (
-                            <div
-                              className={
-                                isRowSelected
-                                  ? "st-extra-row is-selected"
-                                  : "st-extra-row"
-                              }
-                              key={s.id}
-                              style={{ cursor: "pointer" }}
-                              onClick={() => {
-                                if (!isRowSelected) {
-                                  selectService(s, step);
-                                }
-                              }}
-                            >
-                              <div>
-                                <div className="st-nota-item-name">
-                                  {s.name}{" "}
-                                  <span className="st-badge-tag">
-                                    {s.duration_label}
-                                  </span>
-                                </div>
-                                <div className="st-service-price tabular-nums">
-                                  {rupiah(s.price)} / {unitLabel}
-                                </div>
-                              </div>
-                              <div
-                                className="st-extra-controls"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => stepSingleService(s, -step)}
-                                  aria-label={`Kurangi ${s.name}`}
-                                  className="st-qty-btn-minus"
-                                >
-                                  <span
-                                    className="material-symbols-outlined"
-                                    aria-hidden="true"
-                                  >
-                                    remove
-                                  </span>
-                                </button>
-                                <span className="st-extra-qty tabular-nums">
-                                  {qtyVal} {unitLabel}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => stepSingleService(s, step)}
-                                  aria-label={`Tambah ${s.name}`}
-                                  className="st-qty-btn-plus-soft"
-                                >
-                                  <span
-                                    className="material-symbols-outlined"
-                                    aria-hidden="true"
-                                  >
-                                    add
-                                  </span>
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </article>
-              )}
+                    ))}
+                  </div>
+                )}
+              </article>
 
               {/* Estimasi Selesai, Status Pembayaran & Catatan */}
               <article
@@ -1824,6 +1715,12 @@ export default function OrderBaru() {
                           setPelangganTerpilih(false);
                           setPhone("");
                           setSelectedItems({});
+                          setItemManual([]);
+                          setNamaManual("");
+                          setQtyManual("1");
+                          setSatuanManual("pcs");
+                          setHargaManual("");
+                          setErrorManual("");
                           clearOrderDraft();
                           setCatatan("");
                           setBayar("belum_lunas");
