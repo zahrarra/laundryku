@@ -46,6 +46,59 @@ import {
   type NormalizedService,
 } from "@/lib/pricing";
 
+type ItemManual = {
+  id: string;
+  name: string;
+  qty: number;
+  unit: string;
+  price: number;
+};
+
+// Draft item manual disimpan terpisah dari draft kiloan, supaya layanan
+// khusus yang sudah diisi kasir tidak hilang saat aplikasi tertutup/refresh.
+const MANUAL_DRAFT_KEY = "laundryku_item_manual_draft";
+
+function loadManualDraft(): ItemManual[] {
+  try {
+    const raw = window.localStorage.getItem(MANUAL_DRAFT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ItemManual[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (m) =>
+        m &&
+        typeof m.name === "string" &&
+        m.name.trim() !== "" &&
+        typeof m.qty === "number" &&
+        m.qty > 0 &&
+        typeof m.price === "number" &&
+        m.price > 0
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveManualDraft(items: ItemManual[]) {
+  try {
+    if (items.length > 0) {
+      window.localStorage.setItem(MANUAL_DRAFT_KEY, JSON.stringify(items));
+    } else {
+      window.localStorage.removeItem(MANUAL_DRAFT_KEY);
+    }
+  } catch {
+    // Draft hanya pengaman; gagal simpan tidak boleh mengganggu order.
+  }
+}
+
+function clearManualDraft() {
+  try {
+    window.localStorage.removeItem(MANUAL_DRAFT_KEY);
+  } catch {
+    // Abaikan.
+  }
+}
+
 export default function OrderBaru() {
   const auth = useAuth();
   const identity = resolveLaundryIdentity(auth.laundry);
@@ -58,9 +111,7 @@ export default function OrderBaru() {
   >({});
   // Layanan khusus diisi manual oleh kasir (mis. laundry sepatu),
   // tidak diatur di Pengaturan dan tidak tampil sebagai kartu/picker.
-  const [itemManual, setItemManual] = useState<
-    { id: string; name: string; qty: number; unit: string; price: number }[]
-  >([]);
+  const [itemManual, setItemManual] = useState<ItemManual[]>([]);
   const [namaManual, setNamaManual] = useState("");
   const [qtyManual, setQtyManual] = useState("1");
   const [satuanManual, setSatuanManual] = useState("pcs");
@@ -135,6 +186,10 @@ export default function OrderBaru() {
       });
       setSelectedItems(restored);
       saveOrderDraft(restored);
+    }
+    const draftManual = loadManualDraft();
+    if (draftManual.length > 0) {
+      setItemManual(draftManual);
     }
   }, []);
 
@@ -252,7 +307,9 @@ export default function OrderBaru() {
       return [
         {
           service_id: svc.id,
-          service_name: svc.name,
+          service_name: svc.duration_label
+            ? `${svc.name} (${svc.duration_label})`
+            : svc.name,
           category: svc.category,
           duration_label: svc.duration_label,
           duration_days: svc.duration_days,
@@ -397,42 +454,46 @@ export default function OrderBaru() {
     const price = parseInt(hargaManual.replace(/\D/g, ""), 10) || 0;
     const unit = satuanManual.trim() || "pcs";
     if (!name) {
-      setErrorManual("Isi nama layanan khusus dulu, misalnya Laundry Sepatu.");
+      setErrorManual("Isi nama dulu.");
       return;
     }
     if (qty <= 0) {
       setErrorManual("Jumlah harus lebih dari 0.");
       return;
     }
-    if (price < 0) {
-      setErrorManual("Harga tidak boleh negatif.");
+    if (price <= 0) {
+      setErrorManual("Isi harga dulu.");
       return;
     }
     setErrorManual("");
-    setItemManual((prev) => [
-      ...prev,
+    const nextManual: ItemManual[] = [
+      ...itemManual,
       {
-        id: `${Date.now()}-${prev.length}`,
+        id: `${Date.now()}-${itemManual.length}`,
         name,
         qty: Math.round(qty * 100) / 100,
         unit,
         price,
       },
-    ]);
+    ];
+    setItemManual(nextManual);
+    saveManualDraft(nextManual);
     setNamaManual("");
     setQtyManual("1");
     setHargaManual("");
   }
 
   function hapusItemManual(id: string) {
-    setItemManual((prev) => prev.filter((m) => m.id !== id));
+    const nextManual = itemManual.filter((m) => m.id !== id);
+    setItemManual(nextManual);
+    saveManualDraft(nextManual);
   }
 
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !auth.profile) return;
     if (items.length === 0) {
-      setError("Pilih layanan kiloan atau tambah layanan khusus dulu.");
+      setError("Pilih layanan dulu.");
       return;
     }
     setLoading(true);
@@ -448,7 +509,7 @@ export default function OrderBaru() {
       .single();
     if (custError || !customer) {
       setLoading(false);
-      setError("Gagal menyimpan pelanggan: " + (custError?.message ?? ""));
+      setError("Gagal simpan pelanggan: " + (custError?.message ?? ""));
       return;
     }
     const ymd = tanggalKode(hariIni());
@@ -547,7 +608,7 @@ export default function OrderBaru() {
 
     if (!order) {
       setLoading(false);
-      setError("Gagal menyimpan order: " + (lastOrderError?.message ?? ""));
+      setError("Gagal simpan: " + (lastOrderError?.message ?? ""));
       return;
     }
     const { error: itemError } = await supabase.from("order_items").insert(
@@ -564,7 +625,7 @@ export default function OrderBaru() {
     );
     setLoading(false);
     if (itemError) {
-      setError("Order tersimpan, tapi rincian gagal: " + itemError.message);
+      setError("Rincian gagal: " + itemError.message);
       return;
     }
     const cleanPhone = phone.trim();
@@ -578,6 +639,7 @@ export default function OrderBaru() {
       cashierName: auth.profile.name,
     });
     clearOrderDraft();
+    clearManualDraft();
     setSukses({
       orderNumber: order.order_number,
       token: order.public_token,
@@ -764,13 +826,8 @@ export default function OrderBaru() {
         <div className="st-pos-hero-inner">
           <div className="st-pos-hero-copy">
             <h1 className="st-pos-h1">
-              Meja Kasir <span>{identity.name}</span> — Input Order Cepat
+              Input <span>Order</span>
             </h1>
-            <p className="st-pos-subtitle">
-              Pilih kategori &amp; durasi layanan, atur berat atau jumlah item
-              (minimum berat dihitung otomatis), lalu simpan &amp; kirim nota
-              via WhatsApp.
-            </p>
           </div>
           <span className="st-pos-date tabular-nums">{tanggal(hariIni())}</span>
         </div>
@@ -788,17 +845,17 @@ export default function OrderBaru() {
                   style={{ position: "relative" }}
                 >
                   <span className="st-field-label">
-                    Nama Pelanggan
+                    Nama
                     {pelangganTerpilih && (
                       <span style={{ color: "#0e9f6e", fontWeight: 700 }}>
-                        {" "}· pelanggan lama, nomor terisi otomatis
+                        {" "}· pelanggan lama
                       </span>
                     )}
                   </span>
                   <input
                     id="nama"
                     type="text"
-                    placeholder="Ketik nama, pelanggan lama muncul sendiri"
+                    placeholder="Nama pelanggan"
                     value={nama}
                     autoComplete="off"
                     onChange={(e) => {
@@ -863,7 +920,7 @@ export default function OrderBaru() {
                 </label>
 
                 <label className="st-field" htmlFor="phone">
-                  <span className="st-field-label">Nomor WhatsApp</span>
+                  <span className="st-field-label">No. WA</span>
                   <input
                     id="phone"
                     type="tel"
@@ -882,22 +939,18 @@ export default function OrderBaru() {
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2">
-                      Pilih <span>Layanan Kiloan</span>
+                      <span>Layanan</span>
                     </h2>
-                    <span className="st-section-hint">
-                      Pilih durasi tiap kategori — minimum berat diterapkan
-                      otomatis
-                    </span>
                   </div>
                   <Link href="/pengaturan" className="st-section-hint">
-                    Atur harga →
+                    Harga →
                   </Link>
                 </div>
 
                 {services.length === 0 && (
                   <div className="st-pos-panel">
                     <p className="st-section-hint" style={{ margin: 0 }}>
-                      Belum ada layanan aktif. Tambahkan paket layanan di{" "}
+                      Belum ada layanan. Tambah di{" "}
                       <Link href="/pengaturan">Pengaturan</Link>.
                     </p>
                   </div>
@@ -1154,12 +1207,8 @@ export default function OrderBaru() {
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2" style={{ fontSize: 17 }}>
-                      Layanan <span>Khusus (isi manual)</span>
+                      Layanan <span>Khusus</span>
                     </h2>
-                    <span className="st-section-hint">
-                      Sepatu, karpet, tas, bed cover, boneka &amp; lainnya.
-                      Isi nama, jumlah, satuan, dan harga sendiri.
-                    </span>
                   </div>
                 </div>
 
@@ -1172,12 +1221,12 @@ export default function OrderBaru() {
                   }}
                 >
                   <label className="st-field">
-                    <span className="st-field-label">Nama layanan</span>
+                    <span className="st-field-label">Nama</span>
                     <input
                       type="text"
                       value={namaManual}
                       onChange={(e) => setNamaManual(e.target.value)}
-                      placeholder="Mis. Laundry Sepatu"
+                      placeholder="Laundry Sepatu"
                       className="st-input"
                     />
                   </label>
@@ -1203,7 +1252,7 @@ export default function OrderBaru() {
                     />
                   </label>
                   <label className="st-field">
-                    <span className="st-field-label">Harga (Rp)</span>
+                    <span className="st-field-label">Harga</span>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -1211,7 +1260,7 @@ export default function OrderBaru() {
                       onChange={(e) =>
                         setHargaManual(e.target.value.replace(/\D/g, ""))
                       }
-                      placeholder="Mis. 25000"
+                      placeholder="25000"
                       className="st-input st-input-mono tabular-nums"
                     />
                   </label>
@@ -1277,7 +1326,7 @@ export default function OrderBaru() {
               >
                 <div className="st-pos-customer-grid">
                   <label className="st-field" htmlFor="estimasi">
-                    <span className="st-field-label">Perkiraan selesai</span>
+                    <span className="st-field-label">Estimasi</span>
                     <input
                       id="estimasi"
                       type="date"
@@ -1291,7 +1340,7 @@ export default function OrderBaru() {
                   </label>
 
                   <label className="st-field" htmlFor="bayar">
-                    <span className="st-field-label">Status pembayaran</span>
+                    <span className="st-field-label">Bayar</span>
                     <select
                       id="bayar"
                       value={bayar}
@@ -1315,12 +1364,12 @@ export default function OrderBaru() {
                 {/* Uang Bayar & Kembalian Otomatis */}
                 <div className="st-pos-customer-grid" style={{ alignItems: "end" }}>
                   <label className="st-field" htmlFor="uang-bayar">
-                    <span className="st-field-label">Uang Bayar (Rp)</span>
+                    <span className="st-field-label">Uang bayar</span>
                     <input
                       id="uang-bayar"
                       type="text"
                       inputMode="numeric"
-                      placeholder="Contoh: 50000"
+                      placeholder="50000"
                       value={uangBayarInput}
                       onChange={(e) => handleUangBayarChange(e.target.value)}
                       className="st-input st-input-mono"
@@ -1336,7 +1385,7 @@ export default function OrderBaru() {
                     aria-live="polite"
                   >
                     <span className="st-cash-change-label">
-                      {kurangBayar > 0 ? "Kurang Bayar" : "Kembalian"}
+                      {kurangBayar > 0 ? "Kurang" : "Kembalian"}
                     </span>
                     <span className="st-cash-change-value tabular-nums">
                       {kurangBayar > 0 ? rupiah(kurangBayar) : rupiah(kembalian)}
@@ -1351,7 +1400,7 @@ export default function OrderBaru() {
                       className="st-cash-quick-btn"
                       onClick={() => applyNominalCepat(total)}
                     >
-                      Uang Pas ({rupiah(total)})
+                      Pas ({rupiah(total)})
                     </button>
                   )}
                   {[20000, 50000, 100000].map((nominal) => (
@@ -1377,12 +1426,12 @@ export default function OrderBaru() {
 
                 <label className="st-field" htmlFor="catatan">
                   <span className="st-field-label">
-                    Catatan order (opsional)
+                    Catatan
                   </span>
                   <input
                     id="catatan"
                     type="text"
-                    placeholder="Misal: pisahkan baju putih, parfum lavender..."
+                    placeholder="Parfum, pisah warna, dll."
                     value={catatan}
                     onChange={(e) => setCatatan(e.target.value)}
                     className="st-input"
@@ -1408,7 +1457,7 @@ export default function OrderBaru() {
                   </span>
                 </div>
                 <div className="st-nota-total-row">
-                  <span className="st-nota-total-label">Total Tagihan</span>
+                  <span className="st-nota-total-label">Total</span>
                   <span className="st-nota-total-amount tabular-nums">
                     {rupiah(total)}
                   </span>
@@ -1426,7 +1475,7 @@ export default function OrderBaru() {
                       className="st-section-hint"
                       style={{ margin: 0, padding: "8px 0" }}
                     >
-                      Belum ada layanan dipilih.
+                      Belum ada layanan.
                     </p>
                   ) : (
                     items.map((i) => {
@@ -1442,7 +1491,7 @@ export default function OrderBaru() {
                             </div>
                             {i.isMinimumApplied && (
                               <div className="st-nota-item-min tabular-nums">
-                                Dihitung min. {i.billedQty} {unitLabel}
+                                Min. {i.billedQty} {unitLabel}
                               </div>
                             )}
                           </div>
@@ -1489,9 +1538,9 @@ export default function OrderBaru() {
                   <span className="st-nota-link-url">
                     {sukses
                       ? `/nota/${sukses.token}`
-                      : "nota/... (dibuat saat disimpan)"}
+                      : "nota/..."}
                   </span>
-                  <span className="st-nota-link-tag">Link Kode Acak</span>
+                  <span className="st-nota-link-tag">Link nota</span>
                 </div>
 
                 {error && (
@@ -1524,7 +1573,7 @@ export default function OrderBaru() {
                       <span>
                         {loading
                           ? "Menyimpan..."
-                          : "Simpan ke Supabase & Buat Nota"}
+                          : "Simpan"}
                       </span>
                     </button>
                   ) : (
@@ -1537,7 +1586,7 @@ export default function OrderBaru() {
                         >
                           check_circle
                         </span>
-                        <span>Order {sukses.orderNumber} tersimpan.</span>
+                        <span>Tersimpan. {sukses.orderNumber}</span>
                       </div>
                       <div className="st-nota-actions-row">
                         <button
@@ -1571,7 +1620,7 @@ export default function OrderBaru() {
                             bluetooth_connected
                           </span>
                           <span>
-                            {printingThermal ? "Mengirim..." : "Cetak Nota"}
+                            {printingThermal ? "Mengirim..." : "Cetak"}
                           </span>
                         </button>
                       </div>
@@ -1634,7 +1683,7 @@ export default function OrderBaru() {
                                 setShowWaModal(true);
                               }}
                             >
-                              Pratinjau / Unduh / Kirim WA
+                              Kirim WA
                             </button>
                           </div>
                         </div>
@@ -1722,6 +1771,7 @@ export default function OrderBaru() {
                           setHargaManual("");
                           setErrorManual("");
                           clearOrderDraft();
+                          clearManualDraft();
                           setCatatan("");
                           setBayar("belum_lunas");
                           setUangBayarInput("");
@@ -1729,7 +1779,7 @@ export default function OrderBaru() {
                           setEstimasi(tambahHari(hariIni(), 2));
                         }}
                       >
-                        Input Order Lain
+                        Order Baru
                       </button>
                     </>
                   )}
@@ -1738,206 +1788,6 @@ export default function OrderBaru() {
             </aside>
           </form>
 
-          {/* Antrean Status Cucian */}
-          <section id="antrean-status" className="st-queue-section">
-            <div className="st-section-head">
-              <div>
-                <h2 className="st-section-h2">
-                  Antrean <span>Status Cucian</span>
-                </h2>
-                <p className="st-section-hint" style={{ margin: "4px 0 0" }}>
-                  Ubah status cucian (Proses, Selesai, Diambil) dan kabari
-                  pelanggan lewat WhatsApp.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="st-btn-outline"
-                onClick={() => router.push("/order")}
-              >
-                Lihat Semua Status Cucian
-              </button>
-            </div>
-
-            {/* Tabel untuk Desktop/Tablet */}
-            <div className="st-table-card st-desktop-only">
-              <table className="st-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Kode Nota</th>
-                    <th scope="col">Pelanggan</th>
-                    <th scope="col">Total</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" className="st-th-right">
-                      Aksi
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {antrean.map((o) => (
-                    <tr key={o.id}>
-                      <td>
-                        <span className="st-td-code tabular-nums">
-                          {o.order_number}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="st-td-name">
-                          {o.customers?.name ?? "-"}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="st-td-total tabular-nums">
-                          {rupiah(Number(o.total))}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className={`st-status-pill ${
-                            o.status === "selesai"
-                              ? "st-status-selesai"
-                              : o.status === "diambil"
-                                ? "st-status-diambil"
-                                : ""
-                          }`}
-                        >
-                          {STATUS_LABEL[o.status]}
-                        </span>
-                      </td>
-                      <td className="st-td-right">
-                        <a
-                          className="st-btn-wa-sm"
-                          href={linkWa(
-                            o.customers?.phone ?? "",
-                            buildWaNotaMessage({
-                              laundryName: identity.name,
-                              laundryAddress: identity.address,
-                              laundryPhone: identity.phone,
-                              laundryContact: identity.contact_info,
-                              customerName: o.customers?.name ?? "",
-                              orderNumber: o.order_number,
-                              createdAt: o.created_at,
-                              items: o.order_items ?? [],
-                              total: Number(o.total),
-                              paymentStatus: o.payment_status,
-                              estimatedDone: o.estimated_done,
-                              notaUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/nota/${o.public_token}`,
-                            })
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <span
-                            className="material-symbols-outlined"
-                            style={{ fontSize: 16 }}
-                            aria-hidden="true"
-                          >
-                            chat
-                          </span>
-                          <span>Kabari WA</span>
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                  {antrean.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="st-section-hint">
-                        Belum ada antrean cucian.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Kartu Mobile khusus layar kecil */}
-            <div className="st-mobile-cards">
-              {antrean.length === 0 && (
-                <div className="st-pos-panel">
-                  <p className="st-section-hint" style={{ margin: 0 }}>
-                    Belum ada antrean cucian.
-                  </p>
-                </div>
-              )}
-              {antrean.map((o) => (
-                <article className="st-pos-panel" key={o.id}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      gap: 10,
-                    }}
-                  >
-                    <div>
-                      <div className="st-td-code tabular-nums">
-                        {o.order_number}
-                      </div>
-                      <div className="st-td-name">
-                        {o.customers?.name ?? "-"}
-                      </div>
-                    </div>
-                    <span
-                      className={`st-status-pill ${
-                        o.status === "selesai"
-                          ? "st-status-selesai"
-                          : o.status === "diambil"
-                            ? "st-status-diambil"
-                            : ""
-                      }`}
-                    >
-                      {STATUS_LABEL[o.status]}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginTop: 12,
-                      paddingTop: 10,
-                      borderTop: "1px solid var(--st-surface-dim)",
-                    }}
-                  >
-                    <span className="st-td-total tabular-nums">
-                      {rupiah(Number(o.total))}
-                    </span>
-                    <a
-                      className="st-btn-wa-sm"
-                      href={linkWa(
-                        o.customers?.phone ?? "",
-                        buildWaNotaMessage({
-                          laundryName: identity.name,
-                          laundryAddress: identity.address,
-                          laundryPhone: identity.phone,
-                          laundryContact: identity.contact_info,
-                          customerName: o.customers?.name ?? "",
-                          orderNumber: o.order_number,
-                          createdAt: o.created_at,
-                          items: o.order_items ?? [],
-                          total: Number(o.total),
-                          paymentStatus: o.payment_status,
-                          estimatedDone: o.estimated_done,
-                          notaUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/nota/${o.public_token}`,
-                        })
-                      )}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ fontSize: 16 }}
-                        aria-hidden="true"
-                      >
-                        chat
-                      </span>
-                      <span>Kabari WA</span>
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
         </div>
       </main>
 
@@ -1945,7 +1795,7 @@ export default function OrderBaru() {
       <div className="st-mobile-summary-bar no-print">
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 11, opacity: 0.85 }}>
-            {items.length} layanan dipilih
+            {items.length} layanan
           </div>
           <div
             className="tabular-nums"
@@ -1959,7 +1809,7 @@ export default function OrderBaru() {
           className="st-btn-primary"
           style={{ width: "auto", minHeight: 40, padding: "8px 14px" }}
         >
-          <span>{sukses ? "Lihat Nota" : "Ringkasan & Simpan"}</span>
+          <span>{sukses ? "Lihat Nota" : "Simpan"}</span>
         </a>
       </div>
       {/* Struk Cetak Thermal (58mm/80mm, hanya tampil saat print setelah order tersimpan) */}

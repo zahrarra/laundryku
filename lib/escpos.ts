@@ -350,7 +350,7 @@ export async function buildEscPosReceipt(
 ): Promise<EscPosBuildResult> {
   const width = options.paperWidth === "58" ? 32 : 48;
   const divider = "-".repeat(width);
-  const labelWidth = options.paperWidth === "58" ? 9 : 11;
+  const labelWidth = 11;
 
   const logoRaster = options.showLogo
     ? await buildCircularLogoRaster(
@@ -417,40 +417,17 @@ export async function buildEscPosReceipt(
     pushText([divider]);
 
     pushText([
-      ...formatMetaRow("Tgl", tanggalJamDetik(payload.createdAt), labelWidth, width),
       ...formatMetaRow("No. Nota", payload.orderNumber || "-", labelWidth, width),
       ...formatMetaRow(
-        "Pelanggan",
-        payload.customerName || "Pelanggan Umum",
-        labelWidth,
-        width
-      ),
-      ...formatMetaRow(
-        "No. Telp",
-        payload.customerPhone?.trim() || "-",
-        labelWidth,
-        width
-      ),
-      ...formatMetaRow(
-        "Status",
-        payload.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas",
+        "Tgl Masuk",
+        tanggalJamDetik(payload.createdAt).replace(/ (\d{2}:\d{2}:\d{2})$/, " | $1"),
         labelWidth,
         width
       ),
       ...(payload.estimatedDone
         ? formatMetaRow(
             "Est",
-            `${Math.max(
-              0,
-              Math.round(
-                (new Date(payload.estimatedDone + "T00:00:00").getTime() -
-                  new Date(
-                    new Date(payload.createdAt).toISOString().slice(0, 10) +
-                      "T00:00:00"
-                  ).getTime()) /
-                  86400000
-              )
-            )} Hari ${payload.estimatedDone}`,
+            `${payload.estimatedDone} | ${tanggalJamDetik(payload.createdAt).slice(-8)}`,
             labelWidth,
             width
           )
@@ -508,6 +485,16 @@ export async function buildEscPosReceipt(
       }
     }
 
+    pushBytes(0x1b, 0x61, 0x01); // center
+    pushBytes(0x1b, 0x45, 0x01); // bold
+    pushText([
+      payload.paymentStatus === "lunas"
+        ? "--- LUNAS ---"
+        : "--- BELUM LUNAS ---",
+    ]);
+    pushBytes(0x1b, 0x45, 0x00);
+    pushBytes(0x1b, 0x61, 0x00); // left
+
     if (payload.orderStatus) {
       pushText(
         formatTwoColumns(
@@ -518,10 +505,8 @@ export async function buildEscPosReceipt(
       );
     }
 
-    pushText([divider]);
     pushBytes(0x1b, 0x61, 0x01); // Center
-    pushBytes(0x1b, 0x45, 0x01);
-    pushText(wrapLine("Terima Kasih Telah Berkunjung", width));
+    pushText(wrapLine("Terima kasih telah mempercayakan cucian Anda kepada kami.", width));
     pushBytes(0x1b, 0x45, 0x00);
 
     // Feed 3 baris lalu potong kertas (partial cut jika printer mendukung)
