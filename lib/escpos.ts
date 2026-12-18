@@ -350,7 +350,7 @@ export async function buildEscPosReceipt(
 ): Promise<EscPosBuildResult> {
   const width = options.paperWidth === "58" ? 32 : 48;
   const divider = "-".repeat(width);
-  const labelWidth = 11;
+  const labelWidth = 9;
 
   const logoRaster = options.showLogo
     ? await buildCircularLogoRaster(
@@ -424,14 +424,14 @@ export async function buildEscPosReceipt(
         labelWidth,
         width
       ),
-      ...(payload.estimatedDone
-        ? formatMetaRow(
-            "Est",
-            `${payload.estimatedDone} | ${tanggalJamDetik(payload.createdAt).slice(-8)}`,
-            labelWidth,
-            width
-          )
-        : []),
+      ...formatMetaRow(
+        "Est",
+        payload.estimatedDone
+          ? `${payload.estimatedDone} | ${tanggalJamDetik(payload.createdAt).slice(-8)}`
+          : "-",
+        labelWidth,
+        width
+      ),
       divider,
     ]);
 

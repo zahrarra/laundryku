@@ -124,7 +124,11 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
   }
   lines.push(
     `Status: ${params.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}`,
-    `Est: ${tanggal(params.estimatedDone)}`
+    `Est: ${
+      params.estimatedDone
+        ? `${params.estimatedDone} | ${params.createdAt ? new Date(params.createdAt).toTimeString().slice(0, 8) : "00:00:00"}`
+        : "-"
+    }`
   );
   if (params.notaUrl?.trim()) {
     lines.push(``, `Nota: ${params.notaUrl.trim()}`);

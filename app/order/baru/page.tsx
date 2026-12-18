@@ -1851,6 +1851,7 @@ export default function OrderBaru() {
           paymentStatus={sukses.paymentStatus}
           cashierName={auth.profile?.name}
           notes={sukses.notes}
+          estimatedDone={sukses.estimatedDone || null}
         />
       )}
       {suksesWaPayload && (

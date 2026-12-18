@@ -315,7 +315,10 @@ export default function NotaPublik() {
                 </div>
                 <div className="st-extra-row">
                   <span className="st-section-hint">Tgl Masuk</span>
-                  <span className="tabular-nums">
+                  <span
+                    className="tabular-nums"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
                     {tanggalWaktu(nota.created_at)}
                   </span>
                 </div>
@@ -325,8 +328,13 @@ export default function NotaPublik() {
                 </div>
                 <div className="st-extra-row">
                   <span className="st-section-hint">Est</span>
-                  <span className="tabular-nums">
-                    {tanggal(nota.estimated_done)}
+                  <span
+                    className="tabular-nums"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    {nota.estimated_done
+                      ? `${nota.estimated_done} | ${tanggalWaktu(nota.created_at).slice(-8)}`
+                      : "-"}
                   </span>
                 </div>
                 <div className="st-extra-row">
@@ -525,6 +533,7 @@ export default function NotaPublik() {
             paymentStatus={nota.payment_status}
             cashierName={resolvedCashier}
             notes={nota.notes}
+            estimatedDone={nota.estimated_done}
           />
 
           {printFeedback && (

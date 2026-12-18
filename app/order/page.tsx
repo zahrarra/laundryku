@@ -1105,6 +1105,7 @@ export default function DaftarOrder() {
             "Kasir"
           }
           notes={activePrintOrder.notes}
+          estimatedDone={activePrintOrder.estimated_done}
         />
       )}
       {waImageOrder && (
