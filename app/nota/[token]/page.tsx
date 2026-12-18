@@ -117,6 +117,7 @@ export default function NotaPublik() {
       estimatedDone: nota.estimated_done,
       cashierName: resolvedCashier,
       notes: nota.notes,
+      notaUrl: typeof window !== "undefined" ? window.location.href : "",
     };
   }, [nota, identity, resolvedPhone, resolvedPaidAmount, resolvedCashier]);
 
@@ -307,14 +308,17 @@ export default function NotaPublik() {
             <div className="st-nota-body">
               <div className="st-extra-list">
                 <div className="st-extra-row">
-                  <span className="st-section-hint">Nomor Nota</span>
+                  <span className="st-section-hint">No. Nota</span>
                   <strong className="st-td-code tabular-nums">
                     {nota.order_number}
                   </strong>
                 </div>
                 <div className="st-extra-row">
-                  <span className="st-section-hint">Tanggal Transaksi</span>
-                  <span className="tabular-nums">
+                  <span className="st-section-hint">Tgl Masuk</span>
+                  <span
+                    className="tabular-nums"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
                     {tanggalWaktu(nota.created_at)}
                   </span>
                 </div>
@@ -323,9 +327,14 @@ export default function NotaPublik() {
                   <strong>{nota.customer_name}</strong>
                 </div>
                 <div className="st-extra-row">
-                  <span className="st-section-hint">Perkiraan selesai</span>
-                  <span className="tabular-nums">
-                    {tanggal(nota.estimated_done)}
+                  <span className="st-section-hint">Est</span>
+                  <span
+                    className="tabular-nums"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    {nota.estimated_done
+                      ? `${nota.estimated_done} | ${tanggalWaktu(nota.created_at).slice(-8)}`
+                      : "-"}
                   </span>
                 </div>
                 <div className="st-extra-row">
@@ -469,7 +478,7 @@ export default function NotaPublik() {
                   alignItems: "center",
                 }}
               >
-                <strong style={{ fontSize: 16 }}>Total Tagihan</strong>
+                <strong style={{ fontSize: 16 }}>Total</strong>
                 <span
                   className="tabular-nums"
                   style={{
@@ -495,8 +504,7 @@ export default function NotaPublik() {
                 className="st-section-hint"
                 style={{ textAlign: "center", margin: "4px 0 0" }}
               >
-                Terima kasih telah menggunakan layanan{" "}
-                <strong>{identity.name}</strong>.
+                Terima kasih telah mempercayakan cucian Anda kepada kami.
               </p>
             </div>
             </div>
@@ -525,6 +533,7 @@ export default function NotaPublik() {
             paymentStatus={nota.payment_status}
             cashierName={resolvedCashier}
             notes={nota.notes}
+            estimatedDone={nota.estimated_done}
           />
 
           {printFeedback && (
@@ -675,6 +684,7 @@ export default function NotaPublik() {
                 createdAt: nota.created_at,
                 items: nota.items,
                 total: Number(nota.total),
+                paidAmount: resolvedPaidAmount,
                 paymentStatus: nota.payment_status,
                 estimatedDone: nota.estimated_done,
                 notaUrl:

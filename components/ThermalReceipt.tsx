@@ -202,22 +202,22 @@ export default function ThermalReceipt({
           <div className="st-thermal-meta-row">
             <span>Tgl Masuk</span>
             <span>:</span>
-            <span>
+            <span style={{ whiteSpace: "nowrap" }}>
               {tanggalJamDetik(createdAt).replace(
                 / (\d{2}:\d{2}:\d{2})$/,
                 " | $1"
               )}
             </span>
           </div>
-          {estimatedDone && (
-            <div className="st-thermal-meta-row">
-              <span>Est</span>
-              <span>:</span>
-              <span>
-                {estimatedDone} | {tanggalJamDetik(createdAt).slice(-8)}
-              </span>
-            </div>
-          )}
+          <div className="st-thermal-meta-row">
+            <span>Est</span>
+            <span>:</span>
+            <span style={{ whiteSpace: "nowrap" }}>
+              {estimatedDone
+                ? `${estimatedDone} | ${tanggalJamDetik(createdAt).slice(-8)}`
+                : "-"}
+            </span>
+          </div>
         </div>
 
         <div className="st-thermal-divider" aria-hidden="true" />

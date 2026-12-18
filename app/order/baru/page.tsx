@@ -825,6 +825,7 @@ export default function OrderBaru() {
         createdAt: sukses.createdAt,
         items: sukses.items,
         total: sukses.total,
+        paidAmount: sukses.paidAmount,
         paymentStatus: sukses.paymentStatus,
         estimatedDone: sukses.estimatedDone,
         notaUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/nota/${sukses.token}`,
@@ -1850,6 +1851,7 @@ export default function OrderBaru() {
           paymentStatus={sukses.paymentStatus}
           cashierName={auth.profile?.name}
           notes={sukses.notes}
+          estimatedDone={sukses.estimatedDone || null}
         />
       )}
       {suksesWaPayload && (

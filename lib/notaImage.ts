@@ -45,8 +45,10 @@ export function buildWaImageCaption(payload: NotaImagePayload): string {
     createdAt: payload.createdAt,
     items: payload.items,
     total: payload.total,
+    paidAmount: payload.paidAmount,
     paymentStatus: payload.paymentStatus,
     estimatedDone: payload.estimatedDone,
+    notaUrl: payload.notaUrl,
   });
 }
 
@@ -486,17 +488,9 @@ export async function generateNotaImage(
     false
   );
   const estLabel = payload.estimatedDone
-    ? tanggal(payload.estimatedDone)
-    : payload.orderStatus
-      ? STATUS_LABEL[payload.orderStatus]
-      : "-";
-  drawMetaCell(
-    rightColX,
-    y,
-    payload.estimatedDone ? "Perkiraan Selesai" : "Status Cucian",
-    estLabel,
-    false
-  );
+    ? `${payload.estimatedDone} | ${payload.createdAt ? new Date(payload.createdAt).toTimeString().slice(0, 8) : "00:00:00"}`
+    : "-";
+  drawMetaCell(rightColX, y, "Est", estLabel, false);
   y += 82;
 
   // Garis putus-putus

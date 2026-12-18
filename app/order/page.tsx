@@ -194,6 +194,7 @@ export default function DaftarOrder() {
         auth.profile?.name ||
         "Kasir",
       notes: o.notes,
+      notaUrl: `${window.location.origin}/nota/${o.public_token}`,
     };
   }
 
@@ -314,6 +315,7 @@ export default function DaftarOrder() {
       createdAt: o.created_at,
       items: o.order_items ?? [],
       total: Number(o.total),
+      paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
       estimatedDone: o.estimated_done,
       notaUrl,
@@ -328,6 +330,7 @@ export default function DaftarOrder() {
       orderNumber: o.order_number,
       createdAt: o.created_at,
       total: Number(o.total),
+      paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
       notaUrl,
     });
@@ -1102,6 +1105,7 @@ export default function DaftarOrder() {
             "Kasir"
           }
           notes={activePrintOrder.notes}
+          estimatedDone={activePrintOrder.estimated_done}
         />
       )}
       {waImageOrder && (
