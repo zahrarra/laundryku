@@ -609,6 +609,7 @@ export default function Pengaturan() {
 
   return (
     <Shell auth={auth}>
+      <div className="st-settings-page">
       <div className="st-page-head no-print">
         <div>
           <span className="st-eyebrow-pill">KONFIGURASI TOKO &amp; TARIF</span>
@@ -1149,12 +1150,6 @@ export default function Pengaturan() {
         </form>
       </div>
 
-      {/* Pengaturan Printer Thermal Bluetooth (RawBT / Web Bluetooth BLE / Browser) */}
-      <PrinterSettingsSection
-        identity={currentIdentity}
-        cashierName={auth.profile?.name || "Kasir"}
-      />
-
       {/* Daftar & Edit Layanan */}
       <div className="st-card no-print">
         <div className="st-section-head" style={{ marginBottom: 12 }}>
@@ -1511,6 +1506,13 @@ export default function Pengaturan() {
             })}
           </div>
         )}
+      </div>
+
+      {/* Pengaturan Printer Thermal Bluetooth (RawBT / Web Bluetooth BLE / Browser) */}
+      <PrinterSettingsSection
+        identity={currentIdentity}
+        cashierName={auth.profile?.name || "Kasir"}
+      />
       </div>
     </Shell>
   );

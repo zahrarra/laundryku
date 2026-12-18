@@ -347,7 +347,7 @@ export default function DaftarOrder() {
 
   return (
     <Shell auth={auth}>
-      <div className="no-print">
+      <div className="no-print st-status-page">
       {/* Workspace Title & Filter Chips */}
       <div className="st-page-head">
         <div>

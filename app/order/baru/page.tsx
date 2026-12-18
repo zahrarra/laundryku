@@ -953,7 +953,7 @@ export default function OrderBaru() {
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2">
-                      <span>Pilih Layanan Kiloan</span>
+                      Pilih Layanan <span>Kiloan</span>
                     </h2>
                   </div>
                   <Link href="/pengaturan" className="st-section-hint">
@@ -1217,7 +1217,10 @@ export default function OrderBaru() {
               </div>
 
               {/* Layanan Khusus: kasir isi manual, mis. laundry sepatu */}
-              <article className="st-pos-panel st-services-group">
+              <article
+                className="st-pos-panel st-services-group"
+                style={{ background: "#eff6ff", border: "1px solid #dbeafe" }}
+              >
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2" style={{ fontSize: 17 }}>
