@@ -3393,7 +3393,44 @@ html[data-kk-splash="skip"] .st-splash-overlay {
 .st-status-page .st-mobile-cards .st-input { min-height: 36px; padding: 6px 8px; font-size: 13px; }
 .st-status-page .st-mobile-cards .st-grid-2 { gap: 8px; }
 .st-status-page .st-mobile-cards button, .st-status-page .st-mobile-cards a { font-size: 12px; }
+/* Header kartu Status: bawaan (layar lebar) dua sisi seperti semula */
+.st-status-page .st-mobile-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.st-status-page .st-mobile-card-head-side { text-align: right; }
+.st-status-page .st-mobile-card-badges { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
 @media (max-width: 639px) {
-  .st-status-page .st-mobile-cards .st-grid-2.st-mobile-2col { grid-template-columns: 1fr; }
-  .st-status-page .st-mobile-cards .st-card { padding: 10px; }
+  .st-status-page .st-mobile-cards .st-card { padding: 10px; min-width: 0; }
+  /* Kartu 2 kolom di HP sempit: header bertumpuk full-width supaya
+     nomor nota, total harga, dan badge tidak terpotong tepi kartu */
+  .st-status-page .st-mobile-card-head { flex-direction: column; gap: 6px; min-width: 0; }
+  .st-status-page .st-mobile-card-head-main,
+  .st-status-page .st-mobile-card-head-side { min-width: 0; max-width: 100%; text-align: left; }
+  .st-status-page .st-mobile-cards .st-td-code { font-size: 11px; line-height: 15px; white-space: nowrap; }
+  .st-status-page .st-mobile-cards .st-td-name { display: block; line-height: 20px; overflow-wrap: break-word; }
+  .st-status-page .st-mobile-cards .st-nota-item-meta { font-size: 11px; line-height: 15px; overflow-wrap: break-word; }
+  .st-status-page .st-mobile-cards .st-td-total { font-size: 15px; line-height: 20px; white-space: nowrap; }
+  .st-status-page .st-mobile-card-badges { justify-content: flex-start; margin-top: 5px; }
+  .st-status-page .st-mobile-card-badges .st-status-pill,
+  .st-status-page .st-mobile-card-badges .st-badge-tag { font-size: 11px; line-height: 15px; padding: 3px 8px; white-space: nowrap; }
+  /* Dropdown status & bayar bertumpuk full-width: teks terbaca utuh.
+     !important untuk mengalahkan .st-mobile-2col 2 kolom di atas. */
+  .st-status-page .st-mobile-cards .st-grid-2.st-mobile-2col { grid-template-columns: 1fr !important; gap: 8px; }
+  .st-status-page .st-mobile-cards select.st-input { min-width: 0; width: 100%; }
+}
+
+/* Kartu Status HP: tombol aksi kecil 2 kolom, tidak bertumpuk besar */
+@media (max-width: 639px) {
+  .st-status-page .st-mobile-cards .st-action-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .st-status-page .st-mobile-cards .st-action-row button,
+  .st-status-page .st-mobile-cards .st-action-row a {
+    min-height: 36px !important;
+    padding: 6px 4px !important;
+    font-size: 12px !important;
+    border-radius: 9px !important;
+    width: 100%;
+    text-align: center;
+  }
 }
