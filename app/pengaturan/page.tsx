@@ -145,7 +145,7 @@ export default function Pengaturan() {
     setPendingLogoPreview("");
     if (logoUrl) {
       setLogoMarkedForRemoval(true);
-      setPesan("Logo akan dihapus. Klik Simpan.");
+      setPesan("Logo ditandai untuk dihapus. Klik 'Simpan Identitas Laundry' untuk menyimpan.");
     } else {
       setLogoUrl("");
     }
@@ -176,7 +176,7 @@ export default function Pengaturan() {
 
     const cleanName = namaLaundry.trim();
     if (!cleanName) {
-      setError("Nama laundry wajib diisi.");
+      setError("Nama usaha laundry wajib diisi.");
       return;
     }
 
@@ -299,7 +299,7 @@ export default function Pengaturan() {
           })
         );
       }
-      setPesan("Tersimpan.");
+      setPesan("Identitas laundry dan logo berhasil disimpan.");
       return;
     }
 
@@ -490,7 +490,7 @@ export default function Pengaturan() {
         return;
       }
     } else {
-      setPesan("Layanan ditambah.");
+      setPesan("Layanan baru ditambahkan.");
     }
 
     setKategoriBaru("");
@@ -519,7 +519,7 @@ export default function Pengaturan() {
     );
     if (missing.length === 0) {
       setSeeding(false);
-      setPesan("Layanan standar sudah ada.");
+      setPesan("Semua paket layanan standar sudah tersedia.");
       return;
     }
 
@@ -611,12 +611,13 @@ export default function Pengaturan() {
     <Shell auth={auth}>
       <div className="st-page-head no-print">
         <div>
-          <span className="st-eyebrow-pill">PENGATURAN</span>
+          <span className="st-eyebrow-pill">KONFIGURASI TOKO &amp; TARIF</span>
           <h1 className="st-display-title">
-            Pengaturan <span>Laundry</span>
+            Pengaturan <span>Laundry &amp; Tarif</span>
           </h1>
           <p className="st-page-subtitle">
-            
+            Kelola profil toko, harga per durasi, minimum berat, dan satuan
+            layanan secara terstruktur tanpa mengubah kode.
           </p>
         </div>
 
@@ -673,7 +674,7 @@ export default function Pengaturan() {
             >
               {aktifCount} / {services.length}
             </div>
-            <span className="st-kpi-sub"></span>
+            <span className="st-kpi-sub">Tersedia di kasir &amp; katalog</span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-blue">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -709,7 +710,7 @@ export default function Pengaturan() {
               {nonKiloanCount} Item
             </div>
             <span className="st-kpi-sub">
-              Isi manual
+              Diisi manual saat order
             </span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-navy">
@@ -767,14 +768,14 @@ export default function Pengaturan() {
             <div>
               <h2 className="st-section-h2">Identitas Laundry</h2>
               <span className="st-section-hint">
-                Tampil di nota
+                Tampil di header, login, nota digital, nota cetak &amp; WhatsApp
               </span>
             </div>
           </div>
 
           <div className="st-grid-2">
             <label className="st-field" htmlFor="namaLaundry">
-              <span className="st-field-label">Nama laundry</span>
+              <span className="st-field-label">Nama usaha laundry</span>
               <input
                 id="namaLaundry"
                 className="st-input"
@@ -787,7 +788,7 @@ export default function Pengaturan() {
 
             <label className="st-field" htmlFor="kodeLaundry">
               <span className="st-field-label">
-                Kode laundry
+                Kode laundry (2–10 huruf/angka)
               </span>
               <input
                 id="kodeLaundry"
@@ -804,7 +805,7 @@ export default function Pengaturan() {
           </div>
 
           <label className="st-field" htmlFor="taglineLaundry">
-            <span className="st-field-label">Tagline</span>
+            <span className="st-field-label">Tagline struk (opsional)</span>
             <input
               id="taglineLaundry"
               className="st-input"
@@ -827,7 +828,7 @@ export default function Pengaturan() {
               flexWrap: "wrap",
             }}
           >
-            <span className="st-section-hint">No. nota:</span>
+            <span className="st-section-hint">Format nomor nota:</span>
             <strong className="st-td-code tabular-nums">
               {formatNomorNota(tanggalKode(hariIni()), 1, kodeLaundry)}
             </strong>
@@ -881,7 +882,7 @@ export default function Pengaturan() {
                     className="st-section-hint"
                     style={{ color: "#93000a", fontWeight: 600 }}
                   >
-                    Logo dihapus setelah disimpan.
+                    Logo akan dihapus setelah disimpan.
                   </div>
                 )}
               </div>
@@ -942,12 +943,12 @@ export default function Pengaturan() {
             </div>
 
             <label className="st-field" htmlFor="logoUrl">
-              <span className="st-field-label">URL Logo</span>
+              <span className="st-field-label">URL Logo (opsional)</span>
               <input
                 id="logoUrl"
                 type="url"
                 className="st-input"
-                placeholder="https://..."
+                placeholder="https://... atau hasil unggah Supabase Storage"
                 value={logoUrl}
                 onChange={(e) => {
                   setLogoMarkedForRemoval(false);
@@ -959,7 +960,7 @@ export default function Pengaturan() {
 
           <div className="st-grid-2">
             <label className="st-field" htmlFor="phoneLaundry">
-              <span className="st-field-label">No. WA laundry</span>
+              <span className="st-field-label">Nomor WhatsApp laundry</span>
               <input
                 id="phoneLaundry"
                 type="tel"
@@ -971,7 +972,7 @@ export default function Pengaturan() {
 
             <label className="st-field" htmlFor="kontakLaundry">
               <span className="st-field-label">
-                Jam buka / kontak
+                Info kontak / jam buka (opsional)
               </span>
               <input
                 id="kontakLaundry"
@@ -984,7 +985,7 @@ export default function Pengaturan() {
           </div>
 
           <label className="st-field" htmlFor="alamatLaundry">
-            <span className="st-field-label">Alamat</span>
+            <span className="st-field-label">Alamat lengkap</span>
             <input
               id="alamatLaundry"
               className="st-input"
@@ -1018,9 +1019,9 @@ export default function Pengaturan() {
               </span>
             </div>
             <div>
-              <h2 className="st-section-h2">Tambah Layanan</h2>
+              <h2 className="st-section-h2">Tambah Layanan Baru</h2>
               <span className="st-section-hint">
-                
+                Atur kategori, durasi pengerjaan, satuan &amp; batas minimum
               </span>
             </div>
           </div>
@@ -1070,7 +1071,7 @@ export default function Pengaturan() {
 
           <div className="st-grid-2">
             <label className="st-field" htmlFor="baruDurasi">
-              <span className="st-field-label">Durasi</span>
+              <span className="st-field-label">Label durasi</span>
               <input
                 id="baruDurasi"
                 className="st-input"
@@ -1083,7 +1084,7 @@ export default function Pengaturan() {
             </label>
 
             <label className="st-field" htmlFor="baruHari">
-              <span className="st-field-label">Est (hari)</span>
+              <span className="st-field-label">Estimasi selesai (hari)</span>
               <input
                 id="baruHari"
                 type="number"
@@ -1115,7 +1116,7 @@ export default function Pengaturan() {
             </label>
 
             <label className="st-field" htmlFor="baruMin">
-              <span className="st-field-label">Minimum</span>
+              <span className="st-field-label">Minimum berat/item</span>
               <input
                 id="baruMin"
                 type="number"
@@ -1162,7 +1163,7 @@ export default function Pengaturan() {
               Daftar Layanan &amp; <span>Aturan Tarif</span>
             </h2>
             <p className="st-section-hint" style={{ margin: "2px 0 0" }}>
-              Klik <strong>Ubah</strong> untuk ubah.
+              Klik <strong>Ubah</strong> untuk edit tarif.
             </p>
           </div>
           <span className="st-badge-tag tabular-nums">

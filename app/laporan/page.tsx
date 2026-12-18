@@ -96,9 +96,9 @@ export default function Laporan() {
       {/* Header matching Stitch Laporan Harian */}
       <div className="st-page-head">
         <div>
-          <span className="st-eyebrow-pill">LAPORAN</span>
+          <span className="st-eyebrow-pill">REKAP HARIAN KASIR</span>
           <h1 className="st-display-title">
-            Laporan <span>Harian</span>
+            Laporan <span>Harian Kasir</span>
           </h1>
           <p className="st-page-subtitle">
             Ringkasan omzet, grafik pendapatan, dan daftar transaksi —{" "}
@@ -144,7 +144,7 @@ export default function Laporan() {
             >
               print
             </span>
-            <span>Cetak</span>
+            <span>Cetak Rekap</span>
           </button>
         </div>
       </div>
@@ -197,7 +197,7 @@ export default function Laporan() {
             >
               {siapAmbil} Cucian
             </div>
-            <span className="st-kpi-sub">Siap diambil</span>
+            <span className="st-kpi-sub">Order tanggal ini berstatus selesai</span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-teal">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -233,7 +233,7 @@ export default function Laporan() {
           <div className="st-section-head" style={{ marginBottom: 6 }}>
             <div>
               <h2 className="st-section-h2">
-                Omzet <span>7 Hari</span>
+                Grafik Omzet <span>7 Hari</span>
               </h2>
               <span className="st-section-hint">
                 Rentang {labelTanggalSingkat(start7Days)} –{" "}
@@ -298,7 +298,7 @@ export default function Laporan() {
           <div>
             <div className="st-section-head" style={{ marginBottom: 10 }}>
               <h2 className="st-section-h2">
-                 <span>Pembayaran</span>
+                Rasio <span>Pembayaran &amp; Status</span>
               </h2>
               <span className="st-badge-tag st-badge-teal tabular-nums">
                 {persenLunas}% Lunas
@@ -385,7 +385,7 @@ export default function Laporan() {
             gap: 10,
           }}
         >
-          <h2 className="st-section-h2">Order Hari Ini</h2>
+          <h2 className="st-section-h2">Rincian Transaksi Harian</h2>
           <span className="st-section-hint tabular-nums">
             {orders.length} transaksi
           </span>
@@ -396,7 +396,7 @@ export default function Laporan() {
             className="st-section-hint"
             style={{ padding: "0 18px 18px", margin: 0 }}
           >
-            Tidak ada order.
+            Tidak ada order pada tanggal ini.
           </p>
         ) : (
           <>
@@ -408,11 +408,11 @@ export default function Laporan() {
                 <thead>
                   <tr>
                     <th>Waktu</th>
-                    <th>No. Nota</th>
+                    <th>Kode Nota</th>
                     <th>Pelanggan</th>
                     <th>Status</th>
                     <th>Pembayaran</th>
-                    <th className="st-th-right">Total</th>
+                    <th className="st-th-right">Nominal</th>
                   </tr>
                 </thead>
                 <tbody>

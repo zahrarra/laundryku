@@ -307,13 +307,13 @@ export default function NotaPublik() {
             <div className="st-nota-body">
               <div className="st-extra-list">
                 <div className="st-extra-row">
-                  <span className="st-section-hint">No. Nota</span>
+                  <span className="st-section-hint">Nomor Nota</span>
                   <strong className="st-td-code tabular-nums">
                     {nota.order_number}
                   </strong>
                 </div>
                 <div className="st-extra-row">
-                  <span className="st-section-hint">Tgl Masuk</span>
+                  <span className="st-section-hint">Tanggal Transaksi</span>
                   <span className="tabular-nums">
                     {tanggalWaktu(nota.created_at)}
                   </span>
@@ -323,7 +323,7 @@ export default function NotaPublik() {
                   <strong>{nota.customer_name}</strong>
                 </div>
                 <div className="st-extra-row">
-                  <span className="st-section-hint">Est</span>
+                  <span className="st-section-hint">Perkiraan selesai</span>
                   <span className="tabular-nums">
                     {tanggal(nota.estimated_done)}
                   </span>
@@ -469,7 +469,7 @@ export default function NotaPublik() {
                   alignItems: "center",
                 }}
               >
-                <strong style={{ fontSize: 16 }}>Total</strong>
+                <strong style={{ fontSize: 16 }}>Total Tagihan</strong>
                 <span
                   className="tabular-nums"
                   style={{
@@ -495,7 +495,8 @@ export default function NotaPublik() {
                 className="st-section-hint"
                 style={{ textAlign: "center", margin: "4px 0 0" }}
               >
-                Terima kasih telah mempercayakan cucian Anda kepada kami.
+                Terima kasih telah menggunakan layanan{" "}
+                <strong>{identity.name}</strong>.
               </p>
             </div>
             </div>

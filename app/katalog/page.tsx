@@ -124,12 +124,12 @@ export default function KatalogLayanan() {
     <Shell auth={auth}>
       <div className="st-page-head">
         <div>
-          <span className="st-eyebrow-pill">LAYANAN</span>
+          <span className="st-eyebrow-pill">KATALOG LAYANAN &amp; TARIF</span>
           <h1 className="st-display-title">
-            Katalog <span>Layanan</span>
+            Katalog <span>Layanan Laundry</span>
           </h1>
           <p className="st-page-subtitle">
-            
+            Tarif kiloan: Cuci Komplit, Cuci Lipat, Setrika.
           </p>
         </div>
 
@@ -142,7 +142,7 @@ export default function KatalogLayanan() {
             >
               tune
             </span>
-            <span>Atur Harga</span>
+            <span>Kelola Harga</span>
           </Link>
           <button
             type="button"
@@ -250,7 +250,7 @@ export default function KatalogLayanan() {
           <div style={{ flex: "1 1 280px" }}>
             <input
               type="search"
-              placeholder="Cari layanan..."
+              placeholder="Cari layanan (mis. Sepatu, Karpet, Kilat, Cuci Lipat...)"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               className="st-input"
@@ -299,7 +299,8 @@ export default function KatalogLayanan() {
       {tampil.length === 0 ? (
         <div className="st-card">
           <p className="st-section-hint" style={{ margin: 0 }}>
-            Belum ada layanan. Tambah di <Link href="/pengaturan">Pengaturan</Link>.
+            Belum ada layanan di kategori ini. Anda dapat menambahkannya melalui
+            halaman <Link href="/pengaturan">Pengaturan</Link>.
           </p>
         </div>
       ) : (
@@ -478,7 +479,7 @@ export default function KatalogLayanan() {
                       >
                         add_shopping_cart
                       </span>
-                      <span>Tambah</span>
+                      <span>Tambah ke Order</span>
                     </button>
                   )}
                 </div>
@@ -512,7 +513,7 @@ export default function KatalogLayanan() {
             style={{ width: "auto", minHeight: 40, padding: "8px 14px" }}
             onClick={() => router.push("/order/baru")}
           >
-            <span>Order →</span>
+            <span>Lanjut Order →</span>
           </button>
         </div>
       )}

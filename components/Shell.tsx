@@ -97,7 +97,7 @@ export default function Shell({
             <div className="st-splash-progress-bar" />
           </div>
           <p className="st-section-hint" style={{ margin: 0 }}>
-            Memuat...
+            Memuat data kasir...
           </p>
         </div>
       </main>
@@ -138,7 +138,7 @@ export default function Shell({
             />
             <div className="st-brand-text">
               <span className="st-brand-name">{identity.name}</span>
-              <span className="st-brand-sub">Kasir</span>
+              <span className="st-brand-sub">Kasir Modern</span>
             </div>
           </Link>
 
@@ -167,7 +167,7 @@ export default function Shell({
               >
                 cloud_done
               </span>
-              <span>Terhubung</span>
+              <span>Supabase Aktif</span>
             </span>
             <button
               type="button"
