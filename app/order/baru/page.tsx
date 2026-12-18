@@ -953,7 +953,7 @@ export default function OrderBaru() {
                 <div className="st-section-head">
                   <div>
                     <h2 className="st-section-h2">
-                      <span>Pilih Layanan Kiloan</span>
+                      Pilih Layanan <span>Kiloan</span>
                     </h2>
                   </div>
                   <Link href="/pengaturan" className="st-section-hint">
