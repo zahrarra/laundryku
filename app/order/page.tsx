@@ -351,13 +351,12 @@ export default function DaftarOrder() {
       {/* Workspace Title & Filter Chips */}
       <div className="st-page-head">
         <div>
-          <span className="st-eyebrow-pill">ANTREAN &amp; NOTIFIKASI WA</span>
+          <span className="st-eyebrow-pill">STATUS</span>
           <h1 className="st-display-title">
-            Kelola <span>Status Cucian</span>
+             <span>Status Cucian</span>
           </h1>
           <p className="st-page-subtitle">
-            Perbarui status cucian dari Diterima, Diproses, Selesai, hingga
-            Diambil dan kabari pelanggan langsung lewat WhatsApp.
+            
           </p>
         </div>
 
@@ -373,7 +372,7 @@ export default function DaftarOrder() {
           >
             add_circle
           </span>
-          <span>Input Order Baru</span>
+          <span>Order Baru</span>
         </Link>
       </div>
 
@@ -408,7 +407,7 @@ export default function DaftarOrder() {
             >
               {counts.selesai} Cucian
             </div>
-            <span className="st-kpi-sub">Siap diambil pelanggan</span>
+            <span className="st-kpi-sub">Siap diambil</span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-teal">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -423,7 +422,7 @@ export default function DaftarOrder() {
             <div className="st-kpi-value tabular-nums" style={{ marginTop: 4 }}>
               {counts.diambil} Cucian
             </div>
-            <span className="st-kpi-sub">Selesai &amp; diserahkan</span>
+            <span className="st-kpi-sub">Sudah diserahkan</span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-navy">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -441,7 +440,7 @@ export default function DaftarOrder() {
             >
               {belumLunasCount} Order
             </div>
-            <span className="st-kpi-sub">Menunggu pelunasan</span>
+            <span className="st-kpi-sub"></span>
           </div>
           <div className="st-stat-icon-box st-stat-icon-warn">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -466,7 +465,7 @@ export default function DaftarOrder() {
         >
           <input
             type="search"
-            placeholder="Cari nama, nomor WA, atau nomor order..."
+            placeholder="Cari nama / No. WA..."
             value={cari}
             onChange={(e) => setCari(e.target.value)}
             className="st-input"
@@ -482,9 +481,9 @@ export default function DaftarOrder() {
             className="st-input"
             style={{ width: "auto", minWidth: 170 }}
           >
-            <option value="semua">Semua Pembayaran</option>
+            <option value="semua">Semua</option>
             <option value="belum_lunas">Belum lunas</option>
-            <option value="lunas">Sudah Lunas</option>
+            <option value="lunas">Lunas</option>
           </select>
           <span className="st-section-hint tabular-nums">
             {tampil.length} order tampil
@@ -634,7 +633,7 @@ export default function DaftarOrder() {
       {tampil.length === 0 ? (
         <div className="st-card">
           <p className="st-section-hint" style={{ margin: 0 }}>
-            Belum ada order yang cocok dengan filter saat ini.
+            Tidak ada order.
           </p>
         </div>
       ) : (
@@ -644,13 +643,13 @@ export default function DaftarOrder() {
             <table className="st-table">
               <thead>
                 <tr>
-                  <th scope="col">Kode Nota</th>
+                  <th scope="col">No. Nota</th>
                   <th scope="col">Pelanggan</th>
-                  <th scope="col">Layanan &amp; Total</th>
+                  <th scope="col">Layanan</th>
                   <th scope="col">Status Cucian</th>
                   <th scope="col">Pembayaran</th>
                   <th scope="col" className="st-th-right">
-                    Aksi Kasir &amp; WA
+                    Aksi
                   </th>
                 </tr>
               </thead>
@@ -807,7 +806,7 @@ export default function DaftarOrder() {
                             className="st-btn-wa-sm"
                             disabled={sharingWaId === o.id}
                             onClick={() => handleShareWaOrder(o)}
-                            title="Kirim gambar nota + caption ke WhatsApp"
+                            title="Kirim nota ke WhatsApp"
                           >
                             <span
                               className="material-symbols-outlined"

@@ -520,7 +520,7 @@ export default function OrderBaru() {
       .single();
     if (custError || !customer) {
       setLoading(false);
-      setError("Gagal simpan pelanggan: " + (custError?.message ?? ""));
+      setError("Gagal simpan: " + (custError?.message ?? ""));
       return;
     }
     const ymd = tanggalKode(hariIni());
@@ -636,7 +636,7 @@ export default function OrderBaru() {
     );
     setLoading(false);
     if (itemError) {
-      setError("Rincian gagal: " + itemError.message);
+      setError("Gagal simpan: " + itemError.message);
       return;
     }
     const cleanPhone = phone.trim();
@@ -1445,7 +1445,7 @@ export default function OrderBaru() {
                   <input
                     id="catatan"
                     type="text"
-                    placeholder="Parfum, pisah warna, dll."
+                    placeholder="Catatan..."
                     value={catatan}
                     onChange={(e) => setCatatan(e.target.value)}
                     className="st-input"

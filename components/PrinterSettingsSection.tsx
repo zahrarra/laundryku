@@ -208,10 +208,10 @@ export default function PrinterSettingsSection({
             </div>
             <div>
               <h2 className="st-section-h2">
-                Pengaturan <span>Printer Thermal Bluetooth</span>
+                Pengaturan <span>Printer</span>
               </h2>
               <span className="st-section-hint">
-                Disimpan lokal di perangkat kasir ini (tanpa mengubah database)
+                Tersimpan di HP ini
               </span>
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function PrinterSettingsSection({
         {/* Pilihan Metode Cetak */}
         <div>
           <span className="st-field-label" style={{ display: "block", marginBottom: 6 }}>
-            Metode Cetak Nota Utama
+            Cara Cetak
           </span>
           <div className="st-grid-3">
             {(
@@ -329,7 +329,7 @@ export default function PrinterSettingsSection({
         {/* Ukuran Kertas & Logo */}
         <div className="st-grid-2">
           <div className="st-field">
-            <span className="st-field-label">Ukuran Kertas Thermal</span>
+            <span className="st-field-label">Ukuran Kertas</span>
             <div style={{ display: "flex", gap: 8 }}>
               {(["58", "80"] as PaperWidth[]).map((w) => {
                 const active = settings.paperWidth === w;
@@ -354,7 +354,7 @@ export default function PrinterSettingsSection({
           </div>
 
           <div className="st-field">
-            <span className="st-field-label">Logo Laundry pada Struk</span>
+            <span className="st-field-label">Logo di Nota</span>
             <div style={{ display: "flex", gap: 8 }}>
               {[
                 { val: true, label: "Tampilkan Logo Bulat" },
@@ -399,7 +399,7 @@ export default function PrinterSettingsSection({
           <div className="st-section-head">
             <div>
               <strong style={{ fontSize: 14 }}>
-                Perangkat Printer Bluetooth
+                Printer Bluetooth
               </strong>
               <div className="st-section-hint">
                 {settings.method === "rawbt"
@@ -527,7 +527,7 @@ export default function PrinterSettingsSection({
                     className="st-btn-outline"
                     style={{ minHeight: 36, fontSize: 12, background: "#fff" }}
                   >
-                    Pasang RawBT (Play Store)
+                    Pasang RawBT
                   </a>
                 )}
                 {feedback.showBrowserFallback && (
@@ -537,7 +537,7 @@ export default function PrinterSettingsSection({
                     style={{ minHeight: 36, fontSize: 12, background: "#fff" }}
                     onClick={() => handleTestPrint("browser")}
                   >
-                    Gunakan Cetak Browser
+                    Cetak Browser
                   </button>
                 )}
               </div>
@@ -587,7 +587,7 @@ export default function PrinterSettingsSection({
             >
               print
             </span>
-            <span>Cetak Tes Browser</span>
+            <span>Tes Cetak</span>
           </button>
 
           <button
@@ -616,7 +616,7 @@ export default function PrinterSettingsSection({
             }}
           >
             <strong style={{ display: "block", marginBottom: 6 }}>
-              Cara Pasang &amp; Hubungkan RawBT di HP Android:
+              Cara pasang RawBT:
             </strong>
             <ol style={{ margin: "0 0 10px", paddingLeft: 18 }}>
               <li>
@@ -652,10 +652,7 @@ export default function PrinterSettingsSection({
               </li>
             </ol>
             <div className="st-section-hint" style={{ margin: 0 }}>
-              <strong>Catatan lisensi RawBT:</strong> RawBT versi gratis
-              berfungsi penuh namun menambahkan teks keterangan singkat di bagian
-              bawah struk. Untuk menghilangkan teks tersebut, tersedia lisensi
-              resmi di dalam aplikasi RawBT.
+              <strong>Catatan:</strong> RawBT gratis menambah tulisan kecil di bawah nota.
             </div>
           </div>
         )}

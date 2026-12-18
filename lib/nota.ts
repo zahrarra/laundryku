@@ -96,8 +96,8 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
 
   lines.push(
     ``,
-    `Nomor Nota: ${params.orderNumber}`,
-    `Tanggal: ${tanggalTransaksi}`,
+    `No. Nota: ${params.orderNumber}`,
+    `Tgl Masuk: ${tanggalTransaksi}`,
     `Pelanggan: ${params.customerName || "Pelanggan"}`
   );
 
@@ -108,7 +108,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
   lines.push(
     ``,
     `Total: ${rupiah(Number(params.total))} (${params.paymentStatus === "lunas" ? "Lunas" : "Belum lunas"})`,
-    `Perkiraan selesai: ${tanggal(params.estimatedDone)}`
+    `Est: ${tanggal(params.estimatedDone)}`
   );
 
   return lines.join("\n");

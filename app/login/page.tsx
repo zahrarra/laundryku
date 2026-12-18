@@ -41,7 +41,7 @@ export default function LoginPage() {
     });
     setLoading(false);
     if (error) {
-      setError("Email atau kata sandi salah. Coba periksa lagi.");
+      setError("Email atau kata sandi salah.");
       return;
     }
     router.replace("/order/baru");
@@ -87,9 +87,7 @@ export default function LoginPage() {
               <span>Lebih Cepat &amp; Otomatis</span>
             </h1>
             <p className="st-login-lead">
-              Input order dengan harga otomatis, simpan ke Supabase, buat nota
-              digital berkode acak, dan kabari pelanggan langsung lewat
-              WhatsApp.
+              Order cepat, nota WhatsApp otomatis.
             </p>
           </section>
 
@@ -97,14 +95,14 @@ export default function LoginPage() {
             <form className="st-login-card" onSubmit={masuk}>
               <div className="st-login-card-head">
                 <span className="st-login-card-title">
-                  Masuk ke Meja Kasir
+                  Masuk Kasir
                 </span>
-                <span className="st-login-card-tag">Akses Kasir</span>
+                <span className="st-login-card-tag"></span>
               </div>
 
               <div className="st-login-fields">
                 <label className="st-login-field" htmlFor="email">
-                  <span className="st-login-field-label">Email / ID Kasir</span>
+                  <span className="st-login-field-label">Email Kasir</span>
                   <input
                     id="email"
                     type="email"
@@ -118,7 +116,7 @@ export default function LoginPage() {
                 </label>
 
                 <label className="st-login-field" htmlFor="password">
-                  <span className="st-login-field-label">PIN / Kata Sandi</span>
+                  <span className="st-login-field-label">Kata Sandi</span>
                   <div className="st-login-input-row">
                     <input
                       id="password"

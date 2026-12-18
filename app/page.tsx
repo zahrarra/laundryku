@@ -118,7 +118,7 @@ export default function Beranda() {
             size={56}
           />
           <div>
-            <span className="st-eyebrow-pill">DASHBOARD KASIR HARIAN</span>
+            <span className="st-eyebrow-pill">HARI INI</span>
             <h1 className="st-dashboard-hero-title">
               Halo, <span>{auth.profile?.name}</span> — {identity.name}
             </h1>
@@ -138,7 +138,7 @@ export default function Beranda() {
             >
               add_circle
             </span>
-            <span>Input Order Baru</span>
+            <span>Order Baru</span>
           </Link>
           <Link href="/katalog" className="st-btn-glass">
             <span
@@ -148,7 +148,7 @@ export default function Beranda() {
             >
               category
             </span>
-            <span>Katalog Layanan</span>
+            <span>Katalog</span>
           </Link>
         </div>
       </section>
@@ -238,14 +238,14 @@ export default function Beranda() {
             <div className="st-section-head" style={{ marginBottom: 6 }}>
               <div>
                 <h2 className="st-section-h2">
-                  Tren Pendapatan <span>7 Hari Terakhir</span>
+                  Omzet <span>7 Hari Terakhir</span>
                 </h2>
                 <span className="st-section-hint">
                   Perbandingan omzet harian hingga {tanggal(today)}
                 </span>
               </div>
               <Link href="/laporan" className="st-btn-outline" style={{ minHeight: 36, padding: "6px 12px", fontSize: 13 }}>
-                Buka Laporan →
+                Laporan →
               </Link>
             </div>
 
@@ -293,18 +293,17 @@ export default function Beranda() {
                   Aktivitas <span>Order Terbaru</span>
                 </h2>
                 <span className="st-section-hint">
-                  Transaksi paling baru dari meja kasir
+                  
                 </span>
               </div>
               <Link href="/order" className="st-section-hint">
-                Lihat semua status →
+                Lihat semua →
               </Link>
             </div>
 
             {recentOrders.length === 0 ? (
               <p className="st-section-hint" style={{ margin: 0 }}>
-                Belum ada order tercatat. Mulai dengan menekan tombol Input Order
-                Baru.
+                Belum ada order hari ini.
               </p>
             ) : (
               <div className="st-extra-list">
@@ -467,7 +466,7 @@ export default function Beranda() {
 
           <section className="st-card" style={{ marginBottom: 0 }}>
             <h2 className="st-section-h2" style={{ marginBottom: 12 }}>
-              Akses Cepat <span>Operasional</span>
+              Menu <span></span>
             </h2>
             <div className="st-quick-tiles">
               <Link href="/order/baru" className="st-quick-tile">
@@ -478,9 +477,9 @@ export default function Beranda() {
                 </div>
                 <div>
                   <strong style={{ display: "block", fontSize: 14 }}>
-                    Input Order
+                    Order Baru
                   </strong>
-                  <span className="st-section-hint">Hitung otomatis</span>
+                  <span className="st-section-hint"></span>
                 </div>
               </Link>
 
@@ -492,9 +491,9 @@ export default function Beranda() {
                 </div>
                 <div>
                   <strong style={{ display: "block", fontSize: 14 }}>
-                    Katalog Layanan
+                    Katalog
                   </strong>
-                  <span className="st-section-hint">Kiloan &amp; satuan</span>
+                  <span className="st-section-hint"></span>
                 </div>
               </Link>
 
@@ -508,7 +507,7 @@ export default function Beranda() {
                   <strong style={{ display: "block", fontSize: 14 }}>
                     Status Cucian
                   </strong>
-                  <span className="st-section-hint">Update &amp; WA</span>
+                  <span className="st-section-hint"></span>
                 </div>
               </Link>
 
@@ -520,9 +519,9 @@ export default function Beranda() {
                 </div>
                 <div>
                   <strong style={{ display: "block", fontSize: 14 }}>
-                    Atur Tarif
+                    Pengaturan
                   </strong>
-                  <span className="st-section-hint">Durasi &amp; min kg</span>
+                  <span className="st-section-hint"></span>
                 </div>
               </Link>
             </div>
