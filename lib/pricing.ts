@@ -270,9 +270,9 @@ export function inferDurationLabel(name: string): string {
 
 export function inferDurationDays(label: string): number {
   const lower = (label || "").toLowerCase();
-  if (lower.includes("3")) return 3;
-  if (lower.includes("2")) return 2;
-  if (lower.includes("1")) return 1;
+  if (lower.includes("jam")) return 0;
+  const hari = lower.match(/(\d+)\s*hari/);
+  if (hari) return Number(hari[1]);
   if (lower.includes("kilat") || lower.includes("express")) return 0;
   return 2;
 }
@@ -286,8 +286,9 @@ export function normalizeService(raw: Service): NormalizedService {
     raw.duration_label && raw.duration_label.trim()
       ? raw.duration_label.trim()
       : inferDurationLabel(raw.name);
-  const duration_days =
-    typeof raw.duration_days === "number" && !Number.isNaN(raw.duration_days)
+  const duration_days = duration_label.toLowerCase().includes("jam")
+    ? 0
+    : typeof raw.duration_days === "number" && !Number.isNaN(raw.duration_days)
       ? raw.duration_days
       : inferDurationDays(duration_label);
   const min_qty =
