@@ -45,8 +45,10 @@ export function buildWaImageCaption(payload: NotaImagePayload): string {
     createdAt: payload.createdAt,
     items: payload.items,
     total: payload.total,
+    paidAmount: payload.paidAmount,
     paymentStatus: payload.paymentStatus,
     estimatedDone: payload.estimatedDone,
+    notaUrl: payload.notaUrl,
   });
 }
 

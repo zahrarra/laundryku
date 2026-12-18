@@ -66,6 +66,7 @@ export interface WaNotaParams {
     "service_name" | "qty" | "unit" | "price" | "subtotal"
   >[];
   total: number;
+  paidAmount?: number;
   paymentStatus: PaymentStatus;
   estimatedDone?: string | null;
   notaUrl?: string;
@@ -105,11 +106,30 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
     lines.push(``, `Rincian Layanan:`, ...rincianLines);
   }
 
+  const totalNum = Math.max(0, Number(params.total) || 0);
+  const hasPaid =
+    params.paidAmount !== undefined && params.paidAmount !== null;
+  const paidNum = hasPaid ? Math.max(0, Number(params.paidAmount) || 0) : 0;
+  const kurangNum = Math.max(0, totalNum - paidNum);
+  const kembalianNum = Math.max(0, paidNum - totalNum);
+
+  lines.push(``, `Total: ${rupiah(totalNum)}`);
+  if (hasPaid && (paidNum > 0 || params.paymentStatus === "lunas")) {
+    lines.push(`Bayar: ${rupiah(paidNum)}`);
+    if (kurangNum > 0) lines.push(`Kurang: ${rupiah(kurangNum)}`);
+    else if (kembalianNum > 0)
+      lines.push(`Kembalian: ${rupiah(kembalianNum)}`);
+  } else if (params.paymentStatus !== "lunas" && totalNum > 0) {
+    lines.push(`Kurang: ${rupiah(totalNum)}`);
+  }
   lines.push(
-    ``,
-    `Total: ${rupiah(Number(params.total))} (${params.paymentStatus === "lunas" ? "Lunas" : "Belum lunas"})`,
-    `Perkiraan selesai: ${tanggal(params.estimatedDone)}`
+    `Status: ${params.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}`,
+    `Est: ${tanggal(params.estimatedDone)}`
   );
+  if (params.notaUrl?.trim()) {
+    lines.push(``, `Nota: ${params.notaUrl.trim()}`);
+  }
+  lines.push(``, `Terima kasih telah mempercayakan cucian Anda kepada kami.`);
 
   return lines.join("\n");
 }
@@ -120,6 +140,7 @@ export function buildWaSelesaiMessage(params: {
   orderNumber: string;
   createdAt?: string | null;
   total: number;
+  paidAmount?: number;
   paymentStatus: PaymentStatus;
   notaUrl?: string;
 }): string {
@@ -133,7 +154,18 @@ export function buildWaSelesaiMessage(params: {
     ``,
     `Nomor Nota: ${params.orderNumber}`,
     `Tanggal Transaksi: ${tanggalTransaksi}`,
-    `Total: ${rupiah(Number(params.total))} (${params.paymentStatus === "lunas" ? "Lunas" : "Belum lunas, dibayar saat pengambilan"})`,
-    `Terima kasih.`,
+    `Total: ${rupiah(Number(params.total))}`,
+    ...(params.paidAmount !== undefined && params.paidAmount !== null
+      ? [
+          `Bayar: ${rupiah(Math.max(0, Number(params.paidAmount) || 0))}`,
+          ...(Math.max(0, Number(params.total) - Number(params.paidAmount)) > 0
+            ? [
+                `Kurang: ${rupiah(Math.max(0, Number(params.total) - Number(params.paidAmount)))}`,
+              ]
+            : []),
+        ]
+      : []),
+    `Status: ${params.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}`,
+    `Terima kasih telah mempercayakan cucian Anda kepada kami.`,
   ].join("\n");
 }

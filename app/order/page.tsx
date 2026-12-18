@@ -194,6 +194,7 @@ export default function DaftarOrder() {
         auth.profile?.name ||
         "Kasir",
       notes: o.notes,
+      notaUrl: `${window.location.origin}/nota/${o.public_token}`,
     };
   }
 
@@ -314,6 +315,7 @@ export default function DaftarOrder() {
       createdAt: o.created_at,
       items: o.order_items ?? [],
       total: Number(o.total),
+      paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
       estimatedDone: o.estimated_done,
       notaUrl,
@@ -328,6 +330,7 @@ export default function DaftarOrder() {
       orderNumber: o.order_number,
       createdAt: o.created_at,
       total: Number(o.total),
+      paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
       notaUrl,
     });
@@ -907,15 +910,8 @@ export default function DaftarOrder() {
                     gap: 12,
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      gap: 10,
-                    }}
-                  >
-                    <div>
+                  <div className="st-mobile-card-head">
+                    <div className="st-mobile-card-head-main">
                       <div className="st-td-code tabular-nums">
                         {o.order_number}
                       </div>
@@ -926,19 +922,11 @@ export default function DaftarOrder() {
                         {o.customers?.phone} · {tanggalWaktu(o.created_at)}
                       </div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
+                    <div className="st-mobile-card-head-side">
                       <div className="st-td-total tabular-nums">
                         {rupiah(Number(o.total))}
                       </div>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 4,
-                          justifyContent: "flex-end",
-                          marginTop: 4,
-                          flexWrap: "wrap",
-                        }}
-                      >
+                      <div className="st-mobile-card-badges">
                         <span
                           className={`st-status-pill ${
                             o.status === "selesai"
@@ -1022,7 +1010,7 @@ export default function DaftarOrder() {
                     </button>
                   )}
 
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  <div className="st-action-row" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     <button
                       type="button"
                       className="st-btn-wa-sm"
