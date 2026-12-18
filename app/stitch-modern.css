@@ -3364,3 +3364,36 @@ html[data-kk-splash="skip"] .st-splash-overlay {
 .st-services-grid-single {
   grid-template-columns: 1fr !important;
 }
+
+/* Pengaturan ringkas + Status 2 kolom (2026-12-18) */
+.st-settings-page .st-page-head { margin-bottom: 10px; }
+.st-settings-page .st-card { padding: 14px; margin-bottom: 12px; border-radius: 12px; }
+.st-settings-page .st-settings-split { gap: 12px; margin-bottom: 12px; }
+.st-settings-page .st-stat-card-rich { padding: 12px 14px; }
+.st-settings-page .st-grid-2, .st-settings-page .st-grid-3, .st-settings-page .st-grid-4 { gap: 10px; }
+.st-settings-page .st-input { min-height: 40px; padding: 8px 10px; }
+.st-settings-page .st-section-h2 { font-size: 17px; }
+@media (max-width: 639px) {
+  .st-settings-page .st-card { padding: 12px; }
+  .st-settings-page .st-grid-3.st-mobile-2col { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .st-settings-page .st-kpi-value { font-size: 18px; }
+  .st-settings-page .st-kpi-sub { display: none; }
+  .st-settings-page .st-stat-icon-box { display: none; }
+}
+
+.st-status-page .st-table-card.st-desktop-only { display: none !important; }
+.st-status-page .st-mobile-cards {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.st-status-page .st-mobile-cards .st-card { padding: 12px; gap: 8px !important; margin-bottom: 0; }
+.st-status-page .st-mobile-cards .st-td-name { font-size: 15px; }
+.st-status-page .st-mobile-cards .st-td-total { font-size: 15px; }
+.st-status-page .st-mobile-cards .st-input { min-height: 36px; padding: 6px 8px; font-size: 13px; }
+.st-status-page .st-mobile-cards .st-grid-2 { gap: 8px; }
+.st-status-page .st-mobile-cards button, .st-status-page .st-mobile-cards a { font-size: 12px; }
+@media (max-width: 639px) {
+  .st-status-page .st-mobile-cards .st-grid-2.st-mobile-2col { grid-template-columns: 1fr; }
+  .st-status-page .st-mobile-cards .st-card { padding: 10px; }
+}
