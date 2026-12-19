@@ -322,7 +322,7 @@ export async function generateNotaImage(
   mctx.font = `500 16px ${fontBody}`;
   const footerThanksLines = wrapCanvasText(
     mctx,
-    `Terima kasih telah mempercayakan cucian Anda kepada ${brandName}.`,
+    `Terima kasih sudah mempercayakan cucian Anda kepada ${brandName}.`,
     innerW
   );
   const footerMeta = [contactInfo]
