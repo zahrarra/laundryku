@@ -1,5 +1,5 @@
 import { DEFAULT_LAUNDRY_CONFIG } from "./config";
-import { rupiah, tanggal, tanggalJamDetik } from "./format";
+import { rupiah, tanggalJamAngka, tanggalJamDetik } from "./format";
 import { formatUnitLabel } from "./pricing";
 import type { PaperWidth } from "./printer";
 import type { OrderStatus, PaymentStatus } from "./types";
@@ -123,7 +123,7 @@ function formatMetaRow(
   totalWidth: number
 ): string[] {
   const cleanLabel = sanitizeEscPosText(label).padEnd(labelWidth, " ");
-  const prefix = `${cleanLabel}: `;
+  const prefix = `${cleanLabel}:`;
   const avail = Math.max(8, totalWidth - prefix.length);
   const wrapped = wrapLine(value || "-", avail);
   if (wrapped.length === 0) return [prefix + "-"];
@@ -343,16 +343,6 @@ function encodeEscPosLines(lines: string[]): number[] {
   return out;
 }
 
-/** "19 Des 2026 | 19.38" — pendek supaya muat satu baris 58mm (32 kolom). */
-function tanggalJamPendek(value: string | null | undefined): string {
-  if (!value) return "-";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return sanitizeEscPosText(value);
-  const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()} | ${pad(d.getHours())}.${pad(d.getMinutes())}`;
-}
-
 export async function buildEscPosReceipt(
   payload: ThermalReceiptPayload,
   options: {
@@ -432,14 +422,14 @@ export async function buildEscPosReceipt(
       ...formatMetaRow("No. Nota", payload.orderNumber || "-", labelWidth, width),
       ...formatMetaRow(
         "Tgl Masuk",
-        tanggalJamPendek(payload.createdAt),
+        tanggalJamAngka(payload.createdAt),
         labelWidth,
         width
       ),
       ...formatMetaRow(
         "Est",
         payload.estimatedDone
-          ? tanggalJamPendek(
+          ? tanggalJamAngka(
               payload.estimatedDone.length <= 10
                 ? `${payload.estimatedDone}T${tanggalJamDetik(payload.createdAt).slice(-8)}`
                 : payload.estimatedDone

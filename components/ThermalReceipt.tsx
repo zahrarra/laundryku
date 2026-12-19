@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import LaundryLogo from "@/components/LaundryLogo";
 import { DEFAULT_LAUNDRY_CONFIG } from "@/lib/config";
-import { rupiah, tanggalJamDetik } from "@/lib/format";
+import { rupiah, tanggalJamDetik, tanggalJamAngka } from "@/lib/format";
 import { formatUnitLabel } from "@/lib/pricing";
 import {
   DEFAULT_PRINTER_SETTINGS,
@@ -203,10 +203,7 @@ export default function ThermalReceipt({
             <span>Tgl Masuk</span>
             <span>:</span>
             <span style={{ whiteSpace: "nowrap" }}>
-              {tanggalJamDetik(createdAt).replace(
-                / (\d{2}:\d{2}:\d{2})$/,
-                " | $1"
-              )}
+              {tanggalJamAngka(createdAt)}
             </span>
           </div>
           <div className="st-thermal-meta-row">
@@ -214,7 +211,7 @@ export default function ThermalReceipt({
             <span>:</span>
             <span style={{ whiteSpace: "nowrap" }}>
               {estimatedDone
-                ? `${estimatedDone} | ${tanggalJamDetik(createdAt).slice(-8)}`
+                ? tanggalJamAngka(estimatedDone.length <= 10 ? `${estimatedDone}T${tanggalJamDetik(createdAt).slice(-8)}` : estimatedDone)
                 : "-"}
             </span>
           </div>
