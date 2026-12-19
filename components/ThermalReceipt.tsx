@@ -190,20 +190,6 @@ export default function ThermalReceipt({
         >
           {customerName || "Pelanggan Umum"}
         </div>
-        {customerPhone?.trim() && (
-          <div
-            style={{
-              textAlign: "center",
-              fontSize: "13px",
-              fontWeight: 600,
-              lineHeight: 1.2,
-              paddingBottom: "6px",
-            }}
-          >
-            WA {customerPhone.trim()}
-          </div>
-        )}
-
         <div className="st-thermal-divider" aria-hidden="true" />
 
         <div className="st-thermal-meta">
@@ -212,6 +198,15 @@ export default function ThermalReceipt({
             <span>:</span>
             <strong>{orderNumber || "-"}</strong>
           </div>
+          {customerPhone?.trim() && customerPhone.trim() !== "-" && (
+            <div className="st-thermal-meta-row">
+              <span>No. Tlp</span>
+              <span>:</span>
+              <span style={{ whiteSpace: "nowrap" }}>
+                {customerPhone.trim()}
+              </span>
+            </div>
+          )}
           <div className="st-thermal-meta-row">
             <span>Tgl Masuk</span>
             <span>:</span>

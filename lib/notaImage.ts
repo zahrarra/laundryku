@@ -331,7 +331,11 @@ export async function generateNotaImage(
     .join(" · ");
   const footerMetaLines = wrapCanvasText(mctx, footerMeta, innerW);
   const footerH =
-    22 + footerThanksLines.length * 22 + 8 + footerMetaLines.length * 22 + 24;
+    22 +
+    footerThanksLines.length * 22 +
+    8 +
+    footerMetaLines.length * 22 +
+    24;
 
   const cardH =
     headerH +
@@ -481,13 +485,9 @@ export async function generateNotaImage(
   );
   y += 66;
 
-  drawMetaCell(
-    leftX,
-    y,
-    "No. WhatsApp Pelanggan",
-    payload.customerPhone?.trim() || "-",
-    false
-  );
+  if (payload.customerPhone?.trim() && payload.customerPhone.trim() !== "-") {
+    drawMetaCell(leftX, y, "No. Tlp", payload.customerPhone.trim(), false);
+  }
   const estLabel = payload.estimatedDone
     ? `${payload.estimatedDone} | ${payload.createdAt ? new Date(payload.createdAt).toTimeString().slice(0, 8) : "00:00:00"}`
     : "-";
@@ -678,6 +678,7 @@ export async function generateNotaImage(
     ctx.fillText(line, cardX + cardW / 2, y);
     y += 22;
   }
+
 
   ctx.restore();
 
