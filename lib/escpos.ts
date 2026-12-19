@@ -464,7 +464,7 @@ export async function buildEscPosReceipt(
 
       if (priceNum > 0 && subNum > Math.round(qtyNum * priceNum)) {
         const billedQty = Math.round((subNum / priceNum) * 10) / 10;
-        pushText(wrapLine(`Min. ${billedQty} ${unitLabel}`, width));
+        pushText(wrapLine(`Dihitung min. ${billedQty} ${unitLabel}`, width));
       }
     }
 

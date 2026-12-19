@@ -252,7 +252,7 @@ export default function ThermalReceipt({
                 </div>
                 {minApplied && (
                   <div className="st-thermal-item-min">
-                    Min. {billedQty} {unitLabel}
+                    Dihitung min. {billedQty} {unitLabel}
                   </div>
                 )}
               </div>
