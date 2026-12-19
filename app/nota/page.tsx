@@ -1,19 +1,18 @@
 "use client";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import NotaPublikView from "./NotaPublikView";
 
-function NotaDariQuery() {
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token") ?? "";
-  return <NotaPublikView token={token} />;
-}
-
 export default function NotaPublikQuery() {
-  return (
-    <Suspense fallback={null}>
-      <NotaDariQuery />
-    </Suspense>
-  );
+  const [token, setToken] = useState("");
+
+  useEffect(() => {
+    const dariQuery = new URLSearchParams(window.location.search).get("token");
+    const dariPath = window.location.pathname
+      .replace(/^\/nota\/?/, "")
+      .replace(/\/$/, "");
+    setToken(dariQuery || dariPath || "");
+  }, []);
+
+  return <NotaPublikView token={token} />;
 }
