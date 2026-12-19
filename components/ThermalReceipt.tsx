@@ -190,6 +190,19 @@ export default function ThermalReceipt({
         >
           {customerName || "Pelanggan Umum"}
         </div>
+        {customerPhone?.trim() && (
+          <div
+            style={{
+              textAlign: "center",
+              fontSize: "13px",
+              fontWeight: 600,
+              lineHeight: 1.2,
+              paddingBottom: "6px",
+            }}
+          >
+            WA {customerPhone.trim()}
+          </div>
+        )}
 
         <div className="st-thermal-divider" aria-hidden="true" />
 

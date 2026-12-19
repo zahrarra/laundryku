@@ -261,9 +261,10 @@ export function inferCategory(name: string, unit: string): ServiceCategory {
 
 export function inferDurationLabel(name: string): string {
   const lower = (name || "").toLowerCase();
-  if (lower.includes("3 hari")) return "3 Hari";
-  if (lower.includes("2 hari")) return "2 Hari";
-  if (lower.includes("1 hari")) return "1 Hari";
+  const jam = lower.match(/(\d+)\s*jam/);
+  if (jam) return `${jam[1]} Jam`;
+  const hari = lower.match(/(\d+)\s*hari/);
+  if (hari) return `${hari[1]} Hari`;
   if (lower.includes("kilat") || lower.includes("express")) return "Kilat";
   return "Reguler";
 }
@@ -286,11 +287,14 @@ export function normalizeService(raw: Service): NormalizedService {
     raw.duration_label && raw.duration_label.trim()
       ? raw.duration_label.trim()
       : inferDurationLabel(raw.name);
-  const duration_days = duration_label.toLowerCase().includes("jam")
+  const teksDurasi = `${duration_label} ${raw.name || ""}`.toLowerCase();
+  const duration_days = teksDurasi.includes("jam")
     ? 0
-    : typeof raw.duration_days === "number" && !Number.isNaN(raw.duration_days)
-      ? raw.duration_days
-      : inferDurationDays(duration_label);
+    : /\d+\s*hari/.test(teksDurasi)
+      ? inferDurationDays(teksDurasi)
+      : typeof raw.duration_days === "number" && !Number.isNaN(raw.duration_days)
+        ? raw.duration_days
+        : inferDurationDays(duration_label);
   const min_qty =
     typeof raw.min_qty === "number" && !Number.isNaN(raw.min_qty)
       ? Math.max(0, Number(raw.min_qty))

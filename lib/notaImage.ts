@@ -41,6 +41,7 @@ export function buildWaImageCaption(payload: NotaImagePayload): string {
     laundryPhone: payload.laundryPhone,
     laundryContact: payload.laundryContact,
     customerName: payload.customerName || "Pelanggan",
+    customerPhone: payload.customerPhone,
     orderNumber: payload.orderNumber,
     createdAt: payload.createdAt,
     items: payload.items,

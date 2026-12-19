@@ -37,6 +37,7 @@ import {
   clearOrderDraft,
   formatUnitLabel,
   hitungTagihanItem,
+  inferDurationDays,
   kategoriKiloanDari,
   labelKategori,
   loadOrderDraft,
@@ -339,7 +340,9 @@ export default function OrderBaru() {
       service_name: m.name,
       category: "khusus",
       duration_label: "",
-      duration_days: 0,
+      duration_days: /jam|hari|kilat|express/i.test(m.name)
+        ? inferDurationDays(m.name)
+        : 0,
       min_qty: 0,
       unit: m.unit,
       qty: m.qty,
@@ -389,9 +392,11 @@ export default function OrderBaru() {
     0
   );
   useEffect(() => {
-    if (estimasiManual || durasiTerlama <= 0) return;
+    // Layanan 6 jam durasinya 0 hari: selesai hari yang sama, tetap
+    // diisi otomatis. Hanya kosongkan bila belum ada layanan terpilih.
+    if (estimasiManual || items.length === 0) return;
     setEstimasi(tambahHari(hariIni(), durasiTerlama));
-  }, [durasiTerlama, estimasiManual]);
+  }, [durasiTerlama, estimasiManual, items.length]);
 
   function persistItems(next: Record<string, DraftOrderItem>) {
     const draft: Record<string, DraftOrderItem> = {};
@@ -415,6 +420,7 @@ export default function OrderBaru() {
     nextQty?: number,
     nextCustomPrice?: number
   ) {
+    setEstimasiManual(false);
     setSelectedItems((prev) => {
       const next: Record<string, DraftOrderItem> = { ...prev };
       const existing = prev[svc.id];
@@ -489,6 +495,7 @@ export default function OrderBaru() {
     ];
     setItemManual(nextManual);
     saveManualDraft(nextManual);
+    setEstimasiManual(false);
     setNamaManual("");
     setQtyManual("1");
     setHargaManual("");
@@ -496,6 +503,7 @@ export default function OrderBaru() {
 
   function hapusItemManual(id: string) {
     const nextManual = itemManual.filter((m) => m.id !== id);
+    setEstimasiManual(false);
     setItemManual(nextManual);
     saveManualDraft(nextManual);
   }
@@ -821,6 +829,7 @@ export default function OrderBaru() {
         laundryPhone: identity.phone,
         laundryContact: identity.contact_info,
         customerName: sukses.customerName,
+        customerPhone: sukses.customerPhone,
         orderNumber: sukses.orderNumber,
         createdAt: sukses.createdAt,
         items: sukses.items,
