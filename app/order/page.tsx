@@ -311,6 +311,7 @@ export default function DaftarOrder() {
       laundryPhone: identity.phone,
       laundryContact: identity.contact_info,
       customerName: o.customers?.name ?? "",
+      customerPhone: o.customers?.phone ?? "",
       orderNumber: o.order_number,
       createdAt: o.created_at,
       items: o.order_items ?? [],

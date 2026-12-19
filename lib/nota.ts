@@ -59,6 +59,7 @@ export interface WaNotaParams {
   laundryPhone?: string;
   laundryContact?: string;
   customerName: string;
+  customerPhone?: string;
   orderNumber: string;
   createdAt?: string | null;
   items?: Pick<
@@ -101,6 +102,9 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
     `Tanggal: ${tanggalTransaksi}`,
     `Pelanggan: ${params.customerName || "Pelanggan"}`
   );
+  if (params.customerPhone?.trim()) {
+    lines.push(`WA Pelanggan: ${params.customerPhone.trim()}`);
+  }
 
   if (rincianLines.length > 0) {
     lines.push(``, `Rincian Layanan:`, ...rincianLines);
