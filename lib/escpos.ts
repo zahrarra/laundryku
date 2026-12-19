@@ -2,7 +2,7 @@ import { DEFAULT_LAUNDRY_CONFIG } from "./config";
 import { rupiah, tanggal, tanggalJamDetik } from "./format";
 import { formatUnitLabel } from "./pricing";
 import type { PaperWidth } from "./printer";
-import { STATUS_LABEL, type OrderStatus, type PaymentStatus } from "./types";
+import type { OrderStatus, PaymentStatus } from "./types";
 
 export interface EscPosReceiptItem {
   service_name: string;
@@ -331,7 +331,9 @@ export function uint8ArrayToBase64(bytes: Uint8Array): string {
 function encodeEscPosLines(lines: string[]): number[] {
   const out: number[] = [];
   for (const line of lines) {
-    const clean = sanitizeEscPosText(line);
+    // Jangan sanitize di sini: spasi penata kolom (Total/Bayar rata kanan,
+    // label meta) harus dipertahankan apa adanya.
+    const clean = line.replace(/[^\x20-\x7E]/g, " ");
     for (let i = 0; i < clean.length; i++) {
       const code = clean.charCodeAt(i);
       out.push(code >= 32 && code <= 126 ? code : 63);
@@ -339,6 +341,16 @@ function encodeEscPosLines(lines: string[]): number[] {
     out.push(0x0a); // LF
   }
   return out;
+}
+
+/** "19 Des 2026 | 19.38" — pendek supaya muat satu baris 58mm (32 kolom). */
+function tanggalJamPendek(value: string | null | undefined): string {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return sanitizeEscPosText(value);
+  const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()} | ${pad(d.getHours())}.${pad(d.getMinutes())}`;
 }
 
 export async function buildEscPosReceipt(
@@ -420,14 +432,18 @@ export async function buildEscPosReceipt(
       ...formatMetaRow("No. Nota", payload.orderNumber || "-", labelWidth, width),
       ...formatMetaRow(
         "Tgl Masuk",
-        tanggalJamDetik(payload.createdAt).replace(/ (\d{2}:\d{2}:\d{2})$/, " | $1"),
+        tanggalJamPendek(payload.createdAt),
         labelWidth,
         width
       ),
       ...formatMetaRow(
         "Est",
         payload.estimatedDone
-          ? `${payload.estimatedDone} | ${tanggalJamDetik(payload.createdAt).slice(-8)}`
+          ? tanggalJamPendek(
+              payload.estimatedDone.length <= 10
+                ? `${payload.estimatedDone}T${tanggalJamDetik(payload.createdAt).slice(-8)}`
+                : payload.estimatedDone
+            )
           : "-",
         labelWidth,
         width
@@ -495,18 +511,8 @@ export async function buildEscPosReceipt(
     pushBytes(0x1b, 0x45, 0x00);
     pushBytes(0x1b, 0x61, 0x00); // left
 
-    if (payload.orderStatus) {
-      pushText(
-        formatTwoColumns(
-          "Proses",
-          STATUS_LABEL[payload.orderStatus],
-          width
-        )
-      );
-    }
-
     pushBytes(0x1b, 0x61, 0x01); // Center
-    pushText(wrapLine("Terima kasih telah mempercayakan cucian Anda kepada kami.", width));
+    pushText(wrapLine("Terima kasih sudah mempercayakan cucian Anda kepada kami.", width));
     pushBytes(0x1b, 0x45, 0x00);
 
     // Feed 3 baris lalu potong kertas (partial cut jika printer mendukung)

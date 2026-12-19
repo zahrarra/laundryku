@@ -21,7 +21,7 @@ const PRINTER_SETTINGS_KEY = "laundry_printer_settings_v1";
 
 export const DEFAULT_PRINTER_SETTINGS: PrinterSettings = {
   method: "rawbt",
-  paperWidth: "80",
+  paperWidth: "58",
   showLogo: true,
   defaultBlePrinterId: "",
   savedBlePrinters: [],

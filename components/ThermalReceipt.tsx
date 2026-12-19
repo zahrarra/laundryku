@@ -302,7 +302,7 @@ export default function ThermalReceipt({
 
         <footer className="st-thermal-footer">
           <div className="st-thermal-thanks">
-            Terima kasih telah mempercayakan cucian Anda kepada kami.
+            Terima kasih sudah mempercayakan cucian Anda kepada kami.
           </div>
         </footer>
       </section>

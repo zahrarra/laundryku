@@ -133,7 +133,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
   if (params.notaUrl?.trim()) {
     lines.push(``, `Nota: ${params.notaUrl.trim()}`);
   }
-  lines.push(``, `Terima kasih telah mempercayakan cucian Anda kepada kami.`);
+  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`);
 
   return lines.join("\n");
 }
@@ -170,6 +170,6 @@ export function buildWaSelesaiMessage(params: {
         ]
       : []),
     `Status: ${params.paymentStatus === "lunas" ? "Lunas" : "Belum Lunas"}`,
-    `Terima kasih telah mempercayakan cucian Anda kepada kami.`,
+    `Terima kasih sudah mempercayakan cucian Anda kepada kami.`,
   ].join("\n");
 }
