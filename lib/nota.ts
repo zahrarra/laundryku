@@ -96,15 +96,14 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
     lines.push(kontakParts.join(" · "));
   }
 
+  lines.push(``, `Nomor Nota: ${params.orderNumber}`);
+  if (params.customerPhone?.trim() && params.customerPhone.trim() !== "-") {
+    lines.push(`No. Tlp: ${params.customerPhone.trim()}`);
+  }
   lines.push(
-    ``,
-    `Nomor Nota: ${params.orderNumber}`,
     `Tanggal: ${tanggalTransaksi}`,
     `Pelanggan: ${params.customerName || "Pelanggan"}`
   );
-  if (params.customerPhone?.trim()) {
-    lines.push(`WA Pelanggan: ${params.customerPhone.trim()}`);
-  }
 
   if (rincianLines.length > 0) {
     lines.push(``, `Rincian Layanan:`, ...rincianLines);

@@ -415,14 +415,14 @@ export async function buildEscPosReceipt(
     pushText(wrapLine(payload.customerName || "Pelanggan Umum", Math.floor(width / 2)));
     pushBytes(0x1d, 0x21, 0x00); // normal size
     pushBytes(0x1b, 0x45, 0x00);
-    if (payload.customerPhone?.trim()) {
-      pushText(wrapLine(`WA ${payload.customerPhone.trim()}`, width));
-    }
     pushBytes(0x1b, 0x61, 0x00); // left
     pushText([divider]);
 
     pushText([
       ...formatMetaRow("No. Nota", payload.orderNumber || "-", labelWidth, width),
+      ...(payload.customerPhone?.trim() && payload.customerPhone.trim() !== "-"
+        ? formatMetaRow("No. Tlp", payload.customerPhone.trim(), labelWidth, width)
+        : []),
       ...formatMetaRow(
         "Tgl Masuk",
         tanggalJamAngka(payload.createdAt),

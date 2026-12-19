@@ -481,13 +481,9 @@ export async function generateNotaImage(
   );
   y += 66;
 
-  drawMetaCell(
-    leftX,
-    y,
-    "No. WhatsApp Pelanggan",
-    payload.customerPhone?.trim() || "-",
-    false
-  );
+  if (payload.customerPhone?.trim() && payload.customerPhone.trim() !== "-") {
+    drawMetaCell(leftX, y, "No. Tlp", payload.customerPhone.trim(), false);
+  }
   const estLabel = payload.estimatedDone
     ? `${payload.estimatedDone} | ${payload.createdAt ? new Date(payload.createdAt).toTimeString().slice(0, 8) : "00:00:00"}`
     : "-";

@@ -313,6 +313,12 @@ export default function NotaPublik() {
                     {nota.order_number}
                   </strong>
                 </div>
+                {resolvedPhone !== "-" && (
+                  <div className="st-extra-row">
+                    <span className="st-section-hint">No. Tlp</span>
+                    <span className="tabular-nums">{resolvedPhone}</span>
+                  </div>
+                )}
                 <div className="st-extra-row">
                   <span className="st-section-hint">Tgl Masuk</span>
                   <span
@@ -326,12 +332,6 @@ export default function NotaPublik() {
                   <span className="st-section-hint">Pelanggan</span>
                   <strong>{nota.customer_name}</strong>
                 </div>
-                {resolvedPhone !== "-" && (
-                  <div className="st-extra-row">
-                    <span className="st-section-hint">WA Pelanggan</span>
-                    <span className="tabular-nums">{resolvedPhone}</span>
-                  </div>
-                )}
                 <div className="st-extra-row">
                   <span className="st-section-hint">Est</span>
                   <span
