@@ -143,7 +143,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
         : "-"
     }`
   );
-  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, ...NOTA_WA_NOTE);
+  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, `==============`, ...NOTA_WA_NOTE);
 
   return lines.join("\n");
 }
