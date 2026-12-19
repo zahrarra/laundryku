@@ -837,7 +837,6 @@ export default function OrderBaru() {
         paidAmount: sukses.paidAmount,
         paymentStatus: sukses.paymentStatus,
         estimatedDone: sukses.estimatedDone,
-        notaUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/nota/${sukses.token}`,
       })
     : "";
 

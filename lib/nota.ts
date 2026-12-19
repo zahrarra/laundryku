@@ -11,10 +11,10 @@ function safePrefix(prefix?: string | null): string {
 /** Mengubah tanggal YYYY-MM-DD menjadi YYYYMMDD untuk kode nota. */
 export const NOTA_WA_NOTE = [
   "Note:",
-  "1. Transaksi cuci kiloan minimal 2 kg, bila kurang dari 2 kg tetap dihitung batas minimal (free antar jemput minimal 5 kg).",
+  "1. Transaksi cuci kiloan minimal 3 kg, bila kurang dari 3 kg tetap dihitung batas minimal.",
   "2. Pakaian putih/luntur dicuci satuan.",
   "3. Pengambilan barang harus disertai nota.",
-  "4. Cucian yang tidak diambil lebih dari 2 minggu tanpa konfirmasi, kerusakan/kehilangan bukan tanggung jawab kami.",
+  "4. Cucian yang tidak diambil lebih dari 1 bulan tanpa konfirmasi, kerusakan/kehilangan bukan tanggung jawab kami.",
   "5. Komplain berlaku 1x24 jam, lewat dari ketentuan tidak akan dilayani.",
   "6. Segala macam komplain tanpa disertai nota/bon dianggap batal.",
   "7. Penggantian laundry semua dalam bentuk cuci gratis senilai saldo yang disetujui bersama.",
@@ -81,7 +81,6 @@ export interface WaNotaParams {
   paidAmount?: number;
   paymentStatus: PaymentStatus;
   estimatedDone?: string | null;
-  notaUrl?: string;
 }
 
 export function buildWaNotaMessage(params: WaNotaParams): string {
@@ -91,7 +90,18 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
     : tanggal(hariIni());
   const rincianLines = (params.items ?? []).map((i) => {
     const unitLabel = formatUnitLabel(i.unit);
-    return `- ${i.service_name} (${i.qty} ${unitLabel} × ${rupiah(Number(i.price))}) = ${rupiah(Number(i.subtotal))}`;
+    const qtyNum = Number(i.qty) || 0;
+    const priceNum = Number(i.price) || 0;
+    const subNum = Number(i.subtotal) || 0;
+    const minApplied =
+      priceNum > 0 && subNum > Math.round(qtyNum * priceNum);
+    const billedQty = minApplied
+      ? Math.round((subNum / priceNum) * 10) / 10
+      : qtyNum;
+    const minText = minApplied
+      ? `, dihitung min. ${billedQty} ${unitLabel}`
+      : "";
+    return `- ${i.service_name} (${i.qty} ${unitLabel} × ${rupiah(priceNum)}${minText}) = ${rupiah(subNum)}`;
   });
 
   const lines = [`*${brandName}*`, `Nota Digital Transaksi`];
@@ -144,10 +154,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
         : "-"
     }`
   );
-  if (params.notaUrl?.trim()) {
-    lines.push(``, `Nota: ${params.notaUrl.trim()}`);
-  }
-  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, ...NOTA_WA_NOTE);
+  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, `==============`, ...NOTA_WA_NOTE);
 
   return lines.join("\n");
 }
@@ -160,7 +167,6 @@ export function buildWaSelesaiMessage(params: {
   total: number;
   paidAmount?: number;
   paymentStatus: PaymentStatus;
-  notaUrl?: string;
 }): string {
   const brandName = (params.laundryName || "").trim() || DEFAULT_LAUNDRY_CONFIG.name;
   const tanggalTransaksi = params.createdAt

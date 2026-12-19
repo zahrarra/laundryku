@@ -194,7 +194,6 @@ export default function DaftarOrder() {
         auth.profile?.name ||
         "Kasir",
       notes: o.notes,
-      notaUrl: `${window.location.origin}/nota/${o.public_token}`,
     };
   }
 
@@ -304,7 +303,6 @@ export default function DaftarOrder() {
   }
 
   function pesanNota(o: Order): string {
-    const notaUrl = `${window.location.origin}/nota/${o.public_token}`;
     return buildWaNotaMessage({
       laundryName: identity.name,
       laundryAddress: identity.address,
@@ -319,12 +317,10 @@ export default function DaftarOrder() {
       paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
       estimatedDone: o.estimated_done,
-      notaUrl,
     });
   }
 
   function pesanSelesai(o: Order): string {
-    const notaUrl = `${window.location.origin}/nota/${o.public_token}`;
     return buildWaSelesaiMessage({
       laundryName: identity.name,
       customerName: o.customers?.name ?? "",
@@ -333,7 +329,6 @@ export default function DaftarOrder() {
       total: Number(o.total),
       paidAmount: resolveOrderPaidAmount(o),
       paymentStatus: o.payment_status,
-      notaUrl,
     });
   }
 
