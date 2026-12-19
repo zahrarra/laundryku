@@ -1,6 +1,6 @@
 import { DEFAULT_LAUNDRY_CONFIG } from "./config";
 import { rupiah, tanggal, tanggalWaktu } from "./format";
-import { buildWaNotaMessage } from "./nota";
+import { buildWaNotaMessage, NOTA_WA_NOTE } from "./nota";
 import { formatUnitLabel } from "./pricing";
 import { STATUS_LABEL, type OrderStatus, type PaymentStatus } from "./types";
 
@@ -330,8 +330,18 @@ export async function generateNotaImage(
     .filter(Boolean)
     .join(" · ");
   const footerMetaLines = wrapCanvasText(mctx, footerMeta, innerW);
+  mctx.font = `500 14px ${fontBody}`;
+  const noteLines = NOTA_WA_NOTE.flatMap((line) =>
+    wrapCanvasText(mctx, line, innerW)
+  );
   const footerH =
-    22 + footerThanksLines.length * 22 + 8 + footerMetaLines.length * 22 + 24;
+    22 +
+    footerThanksLines.length * 22 +
+    8 +
+    footerMetaLines.length * 22 +
+    16 +
+    noteLines.length * 20 +
+    24;
 
   const cardH =
     headerH +
@@ -673,6 +683,15 @@ export async function generateNotaImage(
   for (const line of footerMetaLines) {
     ctx.fillText(line, cardX + cardW / 2, y);
     y += 22;
+  }
+
+  y += 10;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#475569";
+  ctx.font = `500 14px ${fontBody}`;
+  for (const line of noteLines) {
+    ctx.fillText(line, leftX, y);
+    y += 20;
   }
 
   ctx.restore();

@@ -9,6 +9,17 @@ function safePrefix(prefix?: string | null): string {
 }
 
 /** Mengubah tanggal YYYY-MM-DD menjadi YYYYMMDD untuk kode nota. */
+export const NOTA_WA_NOTE = [
+  "Note:",
+  "1. Transaksi cuci kiloan minimal 2 kg, bila kurang dari 2 kg tetap dihitung batas minimal (free antar jemput minimal 5 kg).",
+  "2. Pakaian putih/luntur dicuci satuan.",
+  "3. Pengambilan barang harus disertai nota.",
+  "4. Cucian yang tidak diambil lebih dari 2 minggu tanpa konfirmasi, kerusakan/kehilangan bukan tanggung jawab kami.",
+  "5. Komplain berlaku 1x24 jam, lewat dari ketentuan tidak akan dilayani.",
+  "6. Segala macam komplain tanpa disertai nota/bon dianggap batal.",
+  "7. Penggantian laundry semua dalam bentuk cuci gratis senilai saldo yang disetujui bersama.",
+];
+
 export function tanggalKode(isoDate: string = hariIni()): string {
   return (isoDate || hariIni()).replace(/-/g, "").slice(0, 8);
 }
@@ -136,7 +147,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
   if (params.notaUrl?.trim()) {
     lines.push(``, `Nota: ${params.notaUrl.trim()}`);
   }
-  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`);
+  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, ...NOTA_WA_NOTE);
 
   return lines.join("\n");
 }
