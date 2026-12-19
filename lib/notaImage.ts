@@ -31,7 +31,6 @@ export interface NotaImagePayload {
   estimatedDone?: string | null;
   cashierName?: string;
   notes?: string;
-  notaUrl?: string;
 }
 
 export function buildWaImageCaption(payload: NotaImagePayload): string {
@@ -49,7 +48,6 @@ export function buildWaImageCaption(payload: NotaImagePayload): string {
     paidAmount: payload.paidAmount,
     paymentStatus: payload.paymentStatus,
     estimatedDone: payload.estimatedDone,
-    notaUrl: payload.notaUrl,
   });
 }
 

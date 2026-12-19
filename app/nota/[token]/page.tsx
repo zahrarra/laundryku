@@ -117,7 +117,6 @@ export default function NotaPublik() {
       estimatedDone: nota.estimated_done,
       cashierName: resolvedCashier,
       notes: nota.notes,
-      notaUrl: typeof window !== "undefined" ? window.location.href : "",
     };
   }, [nota, identity, resolvedPhone, resolvedPaidAmount, resolvedCashier]);
 
@@ -694,8 +693,6 @@ export default function NotaPublik() {
                 paidAmount: resolvedPaidAmount,
                 paymentStatus: nota.payment_status,
                 estimatedDone: nota.estimated_done,
-                notaUrl:
-                  typeof window !== "undefined" ? window.location.href : "",
               })}
             />
           )}

@@ -81,7 +81,6 @@ export interface WaNotaParams {
   paidAmount?: number;
   paymentStatus: PaymentStatus;
   estimatedDone?: string | null;
-  notaUrl?: string;
 }
 
 export function buildWaNotaMessage(params: WaNotaParams): string {
@@ -144,9 +143,6 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
         : "-"
     }`
   );
-  if (params.notaUrl?.trim()) {
-    lines.push(``, `Nota: ${params.notaUrl.trim()}`);
-  }
   lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, ...NOTA_WA_NOTE);
 
   return lines.join("\n");
@@ -160,7 +156,6 @@ export function buildWaSelesaiMessage(params: {
   total: number;
   paidAmount?: number;
   paymentStatus: PaymentStatus;
-  notaUrl?: string;
 }): string {
   const brandName = (params.laundryName || "").trim() || DEFAULT_LAUNDRY_CONFIG.name;
   const tanggalTransaksi = params.createdAt
