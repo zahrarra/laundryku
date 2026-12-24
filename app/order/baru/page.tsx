@@ -1156,7 +1156,7 @@ export default function OrderBaru() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  stepSingleService(activeVariant, -0.5)
+                                  stepSingleService(activeVariant, -0.1)
                                 }
                                 aria-label={`Kurangi ${activeVariant.name}`}
                                 className="st-qty-btn-minus"
@@ -1172,7 +1172,7 @@ export default function OrderBaru() {
                                 <input
                                   type="number"
                                   min={0}
-                                  step={0.5}
+                                  step={0.1}
                                   value={activeQty || ""}
                                   placeholder="0"
                                   onFocus={() => {
@@ -1194,7 +1194,7 @@ export default function OrderBaru() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  stepSingleService(activeVariant, 0.5)
+                                  stepSingleService(activeVariant, 0.1)
                                 }
                                 aria-label={`Tambah ${activeVariant.name}`}
                                 className="st-qty-btn-plus"

@@ -114,7 +114,7 @@ export default function KatalogLayanan() {
 
   function tambahSatu(svc: NormalizedService) {
     const cur = draft[svc.id]?.qty ?? 0;
-    const step = svc.unit === "kg" ? 0.5 : 1;
+    const step = svc.unit === "kg" ? 0.1 : 1;
     const nextQty = cur === 0 && svc.min_qty > 1 ? svc.min_qty : cur + step;
     setItemDraft(svc, nextQty);
     setNotif(`${svc.name} ditambahkan ke draf order.`);
@@ -314,7 +314,7 @@ export default function KatalogLayanan() {
                 ? current.customPrice
                 : svc.price;
             const calc = hitungTagihanItem(activeQty, unitPrice, svc.min_qty);
-            const step = svc.unit === "kg" ? 0.5 : 1;
+            const step = svc.unit === "kg" ? 0.1 : 1;
             const unitLabel = formatUnitLabel(svc.unit);
             const isNonKiloan = svc.unit !== "kg";
 
