@@ -117,7 +117,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
     lines.push(kontakParts.join(" · "));
   }
 
-  lines.push(`==============`, `Nomor Nota: ${params.orderNumber}`);
+  lines.push(`==============================`, `Nomor Nota: ${params.orderNumber}`);
   if (params.customerPhone?.trim() && params.customerPhone.trim() !== "-") {
     lines.push(`No. Tlp: ${params.customerPhone.trim()}`);
   }
@@ -154,7 +154,7 @@ export function buildWaNotaMessage(params: WaNotaParams): string {
         : "-"
     }`
   );
-  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, `==============`, ...NOTA_WA_NOTE);
+  lines.push(``, `Terima kasih sudah mempercayakan cucian Anda kepada kami.`, ``, `==============================`, ...NOTA_WA_NOTE);
 
   return lines.join("\n");
 }
