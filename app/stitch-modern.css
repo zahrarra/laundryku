@@ -298,8 +298,9 @@
     font-weight: 600;
   }
   .st-bottom-link.active {
-    color: var(--st-primary);
-    background: var(--st-surface-container-low);
+    color: #ffffff;
+    background: var(--st-primary);
+    font-weight: 800;
   }
   .st-bottom-icon {
     font-size: 21px;
