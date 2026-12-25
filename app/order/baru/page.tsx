@@ -986,6 +986,8 @@ export default function OrderBaru() {
                         display: "flex",
                         gap: 8,
                         overflowX: "auto",
+                        maxWidth: "100%",
+                        minWidth: 0,
                         paddingBottom: 4,
                         scrollbarWidth: "none",
                       }}
