@@ -1929,7 +1929,7 @@ input.st-price-input {
 
 @media (max-width: 1120px) {
   .st-pos-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .st-services-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3439,3 +3439,6 @@ html[data-kk-splash="skip"] .st-splash-overlay {
 .st-field { min-width: 0; }
 .st-input { width: 100%; max-width: 100%; box-sizing: border-box; }
 html, body { overflow-x: clip; max-width: 100%; }
+
+.st-pos-left, .st-pos-split > * { min-width: 0; max-width: 100%; }
+.st-service-card, .st-pos-panel { max-width: 100%; box-sizing: border-box; }
