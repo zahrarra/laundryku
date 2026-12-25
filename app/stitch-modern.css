@@ -925,6 +925,9 @@ input.st-login-input-mono {
 }
 
 .st-pos-container {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
   max-width: var(--st-max-width);
   margin: 0 auto;
   padding: 20px 14px 36px;
@@ -1037,6 +1040,8 @@ textarea.st-input:focus {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .st-services-grid {
@@ -2884,10 +2889,6 @@ input.st-price-input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
-  }
-
-  .st-cat-summary-grid > :last-child {
-    grid-column: 1 / -1;
   }
 
   .st-cat-banner {
