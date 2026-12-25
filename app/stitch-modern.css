@@ -3435,3 +3435,7 @@ html[data-kk-splash="skip"] .st-splash-overlay {
     text-align: center;
   }
 }
+
+.st-field { min-width: 0; }
+.st-input { width: 100%; max-width: 100%; box-sizing: border-box; }
+html, body { overflow-x: clip; max-width: 100%; }
