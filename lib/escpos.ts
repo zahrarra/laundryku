@@ -507,6 +507,10 @@ export async function buildEscPosReceipt(
     pushBytes(0x1b, 0x61, 0x01); // Center
     pushText(wrapLine("Terima kasih sudah mempercayakan cucian Anda kepada kami.", width));
     pushBytes(0x1b, 0x45, 0x00);
+    pushBytes(0x1b, 0x61, 0x00); // left
+
+    // Bagian kosong di bawah nota fisik untuk ditulis manual
+    pushText(["", divider, "", "", "", "", ""]);
 
     // Feed 3 baris lalu potong kertas (partial cut jika printer mendukung)
     pushBytes(0x0a, 0x0a, 0x0a);
