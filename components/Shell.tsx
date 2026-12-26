@@ -144,7 +144,7 @@ export default function Shell({
 
           <nav aria-label="Navigasi kasir" className="st-nav">
             {MENU.map((m) => {
-              const isActive = pathname === m.href;
+              const isActive = (pathname || "").replace(/\/$/, "") === m.href;
               return (
                 <Link
                   key={m.href}
@@ -203,7 +203,7 @@ export default function Shell({
 
       <nav aria-label="Navigasi mobile" className="st-bottom-nav no-print">
         {MOBILE_MENU.map((m) => {
-          const isActive = pathname === m.href;
+          const isActive = (pathname || "").replace(/\/$/, "") === m.href;
           return (
             <Link
               key={m.href}
