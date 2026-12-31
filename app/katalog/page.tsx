@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Shell from "@/components/Shell";
+import BeratInput from "@/components/BeratInput";
 import { useAuth } from "@/lib/useAuth";
 import { supabase } from "@/lib/supabase";
 import { rupiah } from "@/lib/format";
@@ -414,20 +415,29 @@ export default function KatalogLayanan() {
                           </span>
                         </button>
                         <div className="st-qty-input-wrap">
-                          <input
-                            type="number"
-                            min={0}
-                            step={step}
-                            value={activeQty}
-                            onChange={(e) =>
-                              setItemDraft(
-                                svc,
-                                parseFloat(e.target.value) || 0
-                              )
-                            }
-                            aria-label={`Jumlah ${svc.name}`}
-                            className="st-qty-input tabular-nums"
-                          />
+                          {svc.unit === "kg" ? (
+                            <BeratInput
+                              value={activeQty}
+                              onChangeQty={(qty) => setItemDraft(svc, qty)}
+                              ariaLabel={`Berat ${svc.name}`}
+                              className="st-qty-input tabular-nums"
+                            />
+                          ) : (
+                            <input
+                              type="number"
+                              min={0}
+                              step={step}
+                              value={activeQty}
+                              onChange={(e) =>
+                                setItemDraft(
+                                  svc,
+                                  parseFloat(e.target.value) || 0
+                                )
+                              }
+                              aria-label={`Jumlah ${svc.name}`}
+                              className="st-qty-input tabular-nums"
+                            />
+                          )}
                           <span className="st-qty-unit">{unitLabel}</span>
                         </div>
                         <button

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Shell from "@/components/Shell";
+import BeratInput from "@/components/BeratInput";
 import LaundryLogo from "@/components/LaundryLogo";
 import ThermalReceipt, {
   type ThermalReceiptItem,
@@ -1171,24 +1172,17 @@ export default function OrderBaru() {
                                 </span>
                               </button>
                               <div className="st-qty-input-wrap">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={0.1}
-                                  value={activeQty || ""}
-                                  placeholder="0"
+                                <BeratInput
+                                  value={activeQty}
                                   onFocus={() => {
                                     if (!isCardSelected) {
                                       selectService(activeVariant);
                                     }
                                   }}
-                                  onChange={(e) =>
-                                    selectService(
-                                      activeVariant,
-                                      parseFloat(e.target.value) || 0
-                                    )
+                                  onChangeQty={(qty) =>
+                                    selectService(activeVariant, qty)
                                   }
-                                  aria-label={`Berat ${activeVariant.name}`}
+                                  ariaLabel={`Berat ${activeVariant.name}`}
                                   className="st-qty-input tabular-nums"
                                 />
                                 <span className="st-qty-unit">{unitLabel}</span>
